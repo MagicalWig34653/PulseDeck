@@ -126,6 +126,10 @@ The product owner approves each milestone explicitly. Ask before starting one un
 - Needs a real Mac: Instruments (Time Profiler/SwiftUI for A and B), Launch at Login with a signed
   build in /Applications (ad-hoc builds may be refused by `SMAppService`), VoiceOver pass by ear.
 
+## Distribution
+Two editions, local release scripts, credentials and sandbox limits: [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md).
+Owner decision: GitHub must not build official releases; the assistant uploads the notarized DMG itself.
+
 ## Repository map
 ```
 PulseDeck.xcodeproj        objectVersion 77, file-system-synchronized groups (new files in PulseDeck/ are picked up
@@ -163,7 +167,7 @@ Everything macOS-specific (collectors, SwiftUI, Xcode project, icon) is verified
 |---|---|---|
 | `ci.yml` | pull requests and `main` (code changes only), manual | `swift test -warnings-as-errors` (incl. telemetry smoke tests), one `xcodebuild test` with `SWIFT_TREAT_WARNINGS_AS_ERRORS=YES`, icon presence check |
 | `screenshots.yml` | `workflow_dispatch` (input `commit: true` pushes images to the branch; `pages` selects captures) | launches the real app on a macOS 26 runner and captures `docs/images/*` (pages, light/dark; with `all` also menu bar, DMG window, icon) |
-| `release.yml` | `workflow_dispatch` on `main` with input `version` (e.g. `0.4.0`), or a `v*` tag, or a published release | (tests only for tags or `run_tests`), universal Release build, DMG with background + SHA-256, creates the GitHub release (0.x = pre-release) |
+| `release.yml` | `workflow_dispatch` only (input `version`) | unsigned CI DMG. **Official releases are local**: `scripts/release-direct.sh <tag>` (Developer ID, notarized) — see `docs/DISTRIBUTION.md` |
 
 The GitHub MCP tools can trigger runs (`actions_run_trigger`) and read logs (`get_job_logs`). The public
 REST API works unauthenticated through `curl` for polling run status. Always **look at the screenshots**
@@ -224,8 +228,9 @@ screenshots run is in progress, or its final `git push` is rejected.
 - `alert(item:content:)` is deprecated (fails the warnings-as-errors build); use `alert(_:isPresented:presenting:)`.
 
 ## Known open items
-- Release builds are ad-hoc signed, not notarized (no Developer ID secrets). Xcode disables the hardened
-  runtime for ad-hoc signing. README documents the Gatekeeper workaround.
+- Two editions: Direct (`PulseDeck`, notarized, GitHub) and App Store (`PulseDeck-AppStore`, sandboxed, ID
+  `de.linolaske.PulseDeck.appstore`, flag `APPSTORE`). Build 1 (0.8.0) is in TestFlight. The sandbox gating of
+  unsupported telemetry/actions is **not done yet** (see `docs/DISTRIBUTION.md`). Never print/read the ASC `.p8` key.
 - Foreground CPU on the CI VM is above the 1 % budget (A ≈ 2.7–3.3 %, B ≈ 6.6–8.6 %; run-to-run noise
   is ±1 point), mostly AppKit/SwiftUI rendering on a GPU-less VM; background meets 0.3 %. Sidebar +
   Processes has a ~200 MB footprint baseline (flat, not a leak). See `docs/PERFORMANCE.md`.

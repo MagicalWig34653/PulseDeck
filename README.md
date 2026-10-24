@@ -172,13 +172,8 @@ per-process network traffic and disk active time). These are shown as *Not Avail
 </p>
 
 > [!NOTE]
-> Release builds are currently **ad-hoc signed and not notarized** (no Developer ID yet). On first
-> launch macOS will refuse to open the app. Open **System Settings → Privacy & Security** and click
-> **Open Anyway**, or remove the quarantine attribute:
->
-> ```sh
-> xattr -dr com.apple.quarantine /Applications/PulseDeck.app
-> ```
+> Releases are signed with a Developer ID and notarized by Apple, so they open without Gatekeeper workarounds.
+> A sandboxed edition is distributed through TestFlight / the Mac App Store; see [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md).
 
 Each release also includes a `.sha256` checksum file.
 
@@ -234,17 +229,14 @@ Documentation:
 
 ## Releasing
 
-Push a version tag; the [Release workflow](.github/workflows/release.yml) runs the tests, builds a
-universal Release app, packages the DMG and publishes the GitHub release:
+Releases are built, signed, notarized and attached **locally** (GitHub does not build them):
 
 ```sh
-git tag v0.1.0 && git push origin v0.1.0
+scripts/release-direct.sh v0.9.0
 ```
 
-Alternatively run the Release workflow manually on `main` with a version (e.g. `0.1.0`); it tags
-that commit and publishes the release (it skips the tests the merged pull request already passed,
-unless `run_tests` is set). Publishing a release from the GitHub UI also attaches a
-DMG. `0.x` versions are marked as pre-releases.
+The [Release workflow](.github/workflows/release.yml) is manual-only and produces an unsigned CI DMG.
+Details, the TestFlight upload and credentials: [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md).
 
 ## Privacy
 
