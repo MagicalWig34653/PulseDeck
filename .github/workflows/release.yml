@@ -1,14 +1,8 @@
 name: Release
 
-# Builds a DMG for every release:
-# - pushing a tag `vX.Y.Z` creates the GitHub release (generated notes) with the DMG;
-# - publishing a release in the UI attaches the DMG to it;
-# - running the workflow manually on `main` with a version tags that commit and releases it.
+# Manual only: builds an UNSIGNED CI DMG on request. Official releases are signed, notarized and
+# attached locally with scripts/release-direct.sh; no tag or release event triggers a build.
 on:
-  push:
-    tags: ['v*']
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       run_tests:
