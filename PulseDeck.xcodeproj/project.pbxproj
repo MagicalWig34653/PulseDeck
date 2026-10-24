@@ -9,11 +9,14 @@
 /* Begin PBXBuildFile section */
 		5D0A00000000000000000010 /* PulseDeckCore in Frameworks */ = {isa = PBXBuildFile; productRef = 5D0A00000000000000000011 /* PulseDeckCore */; };
 		5D0A00000000000000000014 /* PulseDeckTelemetry in Frameworks */ = {isa = PBXBuildFile; productRef = 5D0A00000000000000000015 /* PulseDeckTelemetry */; };
+		5D0A00000000000000000028 /* PulseDeckCore in Frameworks */ = {isa = PBXBuildFile; productRef = 5D0A0000000000000000002A /* PulseDeckCore */; };
+		5D0A00000000000000000029 /* PulseDeckTelemetry in Frameworks */ = {isa = PBXBuildFile; productRef = 5D0A0000000000000000002B /* PulseDeckTelemetry */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		5D0A00000000000000000001 /* PulseDeck.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PulseDeck.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5D0A00000000000000000013 /* PulseDeckKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = PulseDeckKit; sourceTree = "<group>"; };
+		5D0A00000000000000000027 /* PulseDeck.app (App Store) */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PulseDeck.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -34,6 +37,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5D0A00000000000000000023 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5D0A00000000000000000028 /* PulseDeckCore in Frameworks */,
+				5D0A00000000000000000029 /* PulseDeckTelemetry in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -50,6 +62,7 @@
 			isa = PBXGroup;
 			children = (
 				5D0A00000000000000000001 /* PulseDeck.app */,
+				5D0A00000000000000000027 /* PulseDeck.app (App Store) */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -81,6 +94,30 @@
 			productReference = 5D0A00000000000000000001 /* PulseDeck.app */;
 			productType = "com.apple.product-type.application";
 		};
+		5D0A00000000000000000020 /* PulseDeck-AppStore */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5D0A00000000000000000021 /* Build configuration list for PBXNativeTarget "PulseDeck-AppStore" */;
+			buildPhases = (
+				5D0A00000000000000000022 /* Sources */,
+				5D0A00000000000000000023 /* Frameworks */,
+				5D0A00000000000000000024 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				5D0A00000000000000000002 /* PulseDeck */,
+			);
+			name = "PulseDeck-AppStore";
+			packageProductDependencies = (
+				5D0A0000000000000000002A /* PulseDeckCore */,
+				5D0A0000000000000000002B /* PulseDeckTelemetry */,
+			);
+			productName = "PulseDeck-AppStore";
+			productReference = 5D0A00000000000000000027 /* PulseDeck.app (App Store) */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -92,6 +129,9 @@
 				LastUpgradeCheck = 2600;
 				TargetAttributes = {
 					5D0A00000000000000000006 = {
+						CreatedOnToolsVersion = 26.0;
+					};
+					5D0A00000000000000000020 = {
 						CreatedOnToolsVersion = 26.0;
 					};
 				};
@@ -114,6 +154,7 @@
 			projectRoot = "";
 			targets = (
 				5D0A00000000000000000006 /* PulseDeck */,
+				5D0A00000000000000000020 /* PulseDeck-AppStore */,
 			);
 		};
 /* End PBXProject section */
@@ -126,10 +167,24 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5D0A00000000000000000024 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		5D0A00000000000000000008 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5D0A00000000000000000022 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -270,6 +325,64 @@
 			};
 			name = Release;
 		};
+		5D0A00000000000000000025 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = packaging/appstore/PulseDeck.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = J2DU2P47XW;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = PulseDeck;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Lino Laske. Licensed under the GNU AGPL v3.0.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.8.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.linolaske.PulseDeck.appstore;
+				PRODUCT_NAME = PulseDeck;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) APPSTORE";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		5D0A00000000000000000026 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = packaging/appstore/PulseDeck.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = J2DU2P47XW;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = PulseDeck;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Lino Laske. Licensed under the GNU AGPL v3.0.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.8.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.linolaske.PulseDeck.appstore;
+				PRODUCT_NAME = PulseDeck;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) APPSTORE";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -291,6 +404,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		5D0A00000000000000000021 /* Build configuration list for PBXNativeTarget "PulseDeck-AppStore" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5D0A00000000000000000025 /* Debug */,
+				5D0A00000000000000000026 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -306,6 +428,14 @@
 			productName = PulseDeckCore;
 		};
 		5D0A00000000000000000015 /* PulseDeckTelemetry */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PulseDeckTelemetry;
+		};
+		5D0A0000000000000000002A /* PulseDeckCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PulseDeckCore;
+		};
+		5D0A0000000000000000002B /* PulseDeckTelemetry */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = PulseDeckTelemetry;
 		};
