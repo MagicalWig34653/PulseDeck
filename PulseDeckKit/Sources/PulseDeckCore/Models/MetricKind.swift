@@ -6,6 +6,7 @@ public enum MetricKind: String, CaseIterable, Hashable, Sendable {
     case disk
     case network
     case gpu
+    case neuralEngine
     case energy
     case processes
     /// Live CPU cluster frequencies (IOReport; CPU page only).

@@ -1,4 +1,5 @@
 #if os(macOS)
+import CoreML
 import Foundation
 import PulseDeckCore
 import Testing
@@ -239,6 +240,33 @@ struct CollectorSmokeTests {
         #expect(result == .failure(.connect(ENOENT)))
     }
 
+    @Test func neuralEngine() async throws {
+        let monitor = NeuralEngineMonitor()
+        let state = await monitor.sample(at: clock.now())
+        print("Neural Engine capability:", await monitor.capability(), "state:", String(describing: state))
+        switch state {
+        case .available(let engine):
+            #expect(engine.coreCount.map { $0 > 0 } ?? true)
+        case .unavailable(let reason):
+            // Intel Macs and VMs have no Neural Engine driver: never a fabricated "idle".
+            #expect(reason == .unsupportedHardware)
+        case .notSampled:
+            Issue.record("collector must never return notSampled")
+        }
+    }
+
+    /// End to end on real hardware: a Core ML load on the Neural Engine shows up as active.
+    @Test(.enabled(if: NeuralEngineLoad.isPossible))
+    func neuralEngineIsActiveUnderCoreMLLoad() async throws {
+        let monitor = NeuralEngineMonitor()
+        let load = NeuralEngineLoad()
+        let running = Task.detached { try load.run(for: .seconds(3)) }
+        try await Task.sleep(for: .milliseconds(1500))
+        let state = await monitor.sample(at: clock.now())
+        _ = try await running.value
+        #expect(state.value?.isActive == true)
+    }
+
     @Test func engineWithProductionCollectors() async throws {
         let engine = MonitoringEngine(providers: DarwinTelemetry.makeProviders())
         _ = await engine.sampleOnce()
@@ -252,10 +280,11 @@ struct CollectorSmokeTests {
         #expect(snapshot.processes.value == nil)
 
         // With demand, the demand-driven collectors report real states, never "not implemented".
-        await engine.updatePolicy(SamplingPolicy(demand: [.gpu, .energy, .processes]))
+        await engine.updatePolicy(SamplingPolicy(demand: [.gpu, .energy, .processes, .neuralEngine]))
         let demanded = await engine.sampleOnce()
         #expect(demanded.gpu.unavailableReason != .notImplemented && demanded.gpu != .notSampled)
         #expect(demanded.energy.value != nil)
+        #expect(demanded.neuralEngine.unavailableReason != .notImplemented && demanded.neuralEngine != .notSampled)
         #expect(demanded.processes.value != nil)
     }
 }

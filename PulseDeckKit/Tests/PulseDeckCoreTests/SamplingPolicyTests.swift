@@ -75,7 +75,7 @@ struct SamplingDemandTests {
     @Test func performanceSectionDemandsGPUAndEnergy() {
         let policy = SamplingDemand.policy(for: ObservationState(isMainWindowVisible: true, visibleSection: .performance))
         #expect(policy.mode == .foreground)
-        #expect(policy.demand == [.gpu, .energy])
+        #expect(policy.demand == [.gpu, .neuralEngine, .energy])
     }
 
     @Test func processesSectionDemandsOnlyProcessesInTopBar() {
@@ -85,7 +85,7 @@ struct SamplingDemandTests {
 
     @Test func sidebarKeepsPreviewsLiveNextToProcesses() {
         let state = ObservationState(isMainWindowVisible: true, visibleSection: .processes, showsResourcePreviewsInEverySection: true)
-        #expect(SamplingDemand.policy(for: state).demand == [.gpu, .energy, .processes])
+        #expect(SamplingDemand.policy(for: state).demand == [.gpu, .neuralEngine, .energy, .processes])
     }
 
     @Test func menuBarPanelIsForeground() {

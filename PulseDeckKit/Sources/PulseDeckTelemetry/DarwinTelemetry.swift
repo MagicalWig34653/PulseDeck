@@ -13,6 +13,7 @@ public enum DarwinTelemetry {
             disks: DiskMonitor(),
             network: NetworkMonitor(),
             gpu: GPUMonitor(),
+            neuralEngine: NeuralEngineMonitor(),
             energy: EnergyMonitor(),
             processes: ProcessMonitor(),
             cpuFrequency: CPUFrequencyMonitor(),

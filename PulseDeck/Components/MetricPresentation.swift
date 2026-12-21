@@ -277,9 +277,17 @@ extension SystemSnapshot {
             energy.flatMap { energy in
                 energy.battery.map { battery in String(localized: "Battery \(Format.percent(battery.charge)) · \(battery.stateLabel)") }
             }
+        case .neuralEngine:
+            neuralEngine.map(\.activityLabel)
         case .thermals:
             thermals.map(\.summary)
         }
+    }
+}
+
+extension NeuralEngineSnapshot {
+    var activityLabel: String {
+        isActive ? String(localized: "Active") : String(localized: "Idle")
     }
 }
 
