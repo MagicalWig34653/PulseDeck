@@ -5,7 +5,7 @@
 # loads all libraries and exits before any window, menu bar item or preference access.
 # Usage: scripts/verify-launch.sh <path/to/App.app> [--release] [--open]
 #   --release  also require Developer ID team, hardened runtime and library validation
-#   --open     open the app afterwards (use this to start test builds)
+#   --open     open the app afterwards in the background (use this to start test builds)
 set -euo pipefail
 usage="usage: verify-launch.sh <app> [--release] [--open]"
 app="${1:?$usage}"
@@ -67,4 +67,5 @@ status=0
 wait "$pid" || status=$?
 [[ $status == 0 ]] || { echo "FAIL: launch check exited with status $status" >&2; exit 1; }
 echo "OK: $app starts (team ${main_team}, library validation $([[ $validation == 1 ]] && echo on || echo off))"
-[[ $open_app == 0 ]] || open -n "$app"
+# -g: never take the focus from whoever is working on this Mac.
+[[ $open_app == 0 ]] || open -g -n "$app"
