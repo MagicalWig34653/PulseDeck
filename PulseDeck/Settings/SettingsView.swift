@@ -36,6 +36,7 @@ private struct GeneralSettings: View {
     @AppStorage(PreferenceKey.resolveTrafficHostNames) private var resolveTrafficHostNames = true
     @AppStorage(PreferenceKey.showMainWindowAtLaunch) private var showMainWindowAtLaunch = true
     @AppStorage(PreferenceKey.keepRunningWhenWindowCloses) private var keepRunningWhenWindowCloses = true
+    @AppStorage(PreferenceKey.hideDockIcon) private var hideDockIcon = false
     @State private var loginItem = LoginItemController()
 
     var body: some View {
@@ -94,14 +95,27 @@ private struct GeneralSettings: View {
             Section {
                 Toggle("Show main window at launch", isOn: $showMainWindowAtLaunch)
                 Toggle("Keep running when window closes", isOn: $keepRunningWhenWindowCloses)
+                Toggle("Hide Dock icon", isOn: $hideDockIcon)
             } footer: {
-                Text("When the window is closed, PulseDeck stays in the menu bar.")
+                Text("When the window is closed, PulseDeck stays in the menu bar. Without the Dock icon it also does not appear in Cmd-Tab and has no menus of its own at the top of the screen; open it from the menu bar.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
-        .onAppear { loginItem.refresh() }
+        .onAppear {
+            loginItem.refresh()
+            NSApp.activate()
+        }
+        .onChange(of: hideDockIcon) {
+            let settingsWindow = NSApp.keyWindow
+            DockIcon.apply(isMainWindowOpen: appState.mainWindowVisibility != .closed)
+            // Changing the activation policy sends the app to the back; keep Settings in front.
+            DispatchQueue.main.async {
+                NSApp.activate()
+                settingsWindow?.makeKeyAndOrderFront(nil)
+            }
+        }
     }
 }
 

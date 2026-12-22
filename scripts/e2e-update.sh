@@ -37,6 +37,10 @@ rm -rf "$target"
 mkdir -p "$target"
 ditto "$work/0.9.0/export/PulseDeck.app" "$installed"
 defaults delete "$bundle" >/dev/null 2>&1 || true
+# The test copy shows neither a Dock icon nor a menu bar item on the user's screen.
+defaults write "$bundle" hideDockIcon -bool YES
+defaults write "$bundle" showMainWindowAtLaunch -bool NO
+defaults write "$bundle" hideMenuBarItemForTests -bool YES
 
 version() { /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$installed/Contents/Info.plist" 2>/dev/null || true; }
 # Only processes started from the test folder; never matches an installed PulseDeck.
@@ -48,6 +52,8 @@ cleanup() {
   kill "$server" 2>/dev/null || true
   # The app and Sparkle's helpers, only those running from the test folder.
   ps -axo pid=,command= | awk -v dir="$target/" 'index($0, dir) && !/awk/ {print $1}' | xargs kill 2>/dev/null || true
+  sleep 2
+  lsappinfo list | grep -F "$target/" || echo "no leftover app entry"
   [[ "${KEEP:-0}" == 1 ]] || rm -rf "$target"
   defaults delete "$bundle" >/dev/null 2>&1 || true
 }

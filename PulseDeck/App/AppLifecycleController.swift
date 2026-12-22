@@ -17,17 +17,12 @@ final class AppLifecycleController: NSObject, NSApplicationDelegate {
         let engine = MonitoringEngine(providers: DarwinTelemetry.makeProviders())
         appState = AppState(engine: engine)
         super.init()
-        appState.onMainWindowOpenChanged = { isOpen in
-            // Dock icon only while the main window is open; menu bar item always.
-            NSApp.setActivationPolicy(isOpen ? .regular : .accessory)
-        }
+        appState.onMainWindowOpenChanged = { DockIcon.apply(isMainWindowOpen: $0) }
     }
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         let showWindow = UserDefaults.standard.object(forKey: PreferenceKey.showMainWindowAtLaunch) as? Bool ?? true
-        if !showWindow {
-            NSApp.setActivationPolicy(.accessory)
-        }
+        DockIcon.apply(isMainWindowOpen: showWindow)
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {

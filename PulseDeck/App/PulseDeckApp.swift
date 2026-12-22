@@ -13,6 +13,8 @@ struct PulseDeckApp: App {
     @NSApplicationDelegateAdaptor(AppLifecycleController.self) private var lifecycle
     @AppStorage(PreferenceKey.showMainWindowAtLaunch) private var showMainWindowAtLaunch = true
 
+    @AppStorage(PreferenceKey.hideMenuBarItemForTests) private var hideMenuBarItemForTests = false
+
     var body: some Scene {
         Window("PulseDeck", id: SceneID.mainWindow) {
             MainWindowView()
@@ -21,7 +23,7 @@ struct PulseDeckApp: App {
         .defaultSize(width: 980, height: 640)
         .defaultLaunchBehavior(showMainWindowAtLaunch ? .presented : .suppressed)
 
-        MenuBarExtra {
+        MenuBarExtra(isInserted: Binding(get: { !hideMenuBarItemForTests }, set: { _ in })) {
             MenuBarContentView()
                 .environment(lifecycle.appState)
         } label: {

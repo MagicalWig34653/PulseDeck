@@ -14,3 +14,5 @@
 | Ad-hoc signierte Release-Builds (CI-DMG, Screenshots, Profil) bauen ohne Hardened Runtime. | Sonst verweigert macOS das Laden von Sparkle und die App startet nicht; offizielle Builds (Developer ID) bleiben gehärtet. |
 | Updater-Test läuft mit Wegwerf-Schlüssel und eigener Bundle-ID. | Ein installiertes PulseDeck und der echte Schlüssel bleiben unberührt. |
 | Startprüfung `scripts/verify-launch.sh` vor jedem Teststart und im Release-Ablauf: erst Signatur (Team-ID, Library Validation), nur dann Start mit `--launch-check`, das vor jeder Oberfläche endet. | Der Ad-hoc-Testbau stürzte am 22.12. um 07:40 mit Absturzdialog ab („different Team IDs“). |
+| Schalter „Hide Dock icon“ (Standard aus) in beiden Fassungen; nur `DockIcon.apply` setzt die Aktivierungsart. | Lino 22.12. 09:26. |
+| Testkopien: einzeln, per LaunchServices gestartet (`open`), ohne Dock- und Menüleisten-Symbol (`hideDockIcon`, `hideMenuBarItemForTests`), danach beendet und gelöscht. | Direkt aus der Agenten-Sitzung gestartete Kopien blieben als tote Symbole im Dock. |
