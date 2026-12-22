@@ -60,6 +60,21 @@ jobs:
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIconName' "$resources/../Info.plist"
           test -n "$(find "$resources" -name '*.icns')"
 
+      # The Direct edition updates itself with Sparkle; the App Store edition must not contain it.
+      - name: Verify editions (Sparkle only in Direct)
+        run: |
+          set -o pipefail
+          scripts/verify-edition.sh DerivedData/Build/Products/Debug/PulseDeck.app direct
+          xcodebuild build \
+            -project PulseDeck.xcodeproj \
+            -scheme PulseDeck-AppStore \
+            -destination 'platform=macOS' \
+            -derivedDataPath DerivedData-AppStore \
+            CODE_SIGNING_ALLOWED=NO \
+            SWIFT_TREAT_WARNINGS_AS_ERRORS=YES \
+            | tee xcodebuild-test-appstore.log
+          scripts/verify-edition.sh DerivedData-AppStore/Build/Products/Debug/PulseDeck.app store
+
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4

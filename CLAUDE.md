@@ -127,7 +127,8 @@ The product owner approves each milestone explicitly. Ask before starting one un
   build in /Applications (ad-hoc builds may be refused by `SMAppService`), VoiceOver pass by ear.
 
 ## Distribution
-Two editions, local release scripts, credentials and sandbox limits: [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md).
+Two editions, local release scripts, self-update (Sparkle, Direct only), credentials and sandbox limits:
+[`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md). Decisions: [`docs/entscheidungen.md`](docs/entscheidungen.md).
 Owner decision: GitHub must not build official releases; the assistant uploads the notarized DMG itself.
 
 ## Repository map

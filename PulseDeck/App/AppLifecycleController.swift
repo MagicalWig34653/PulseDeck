@@ -8,6 +8,9 @@ import PulseDeckTelemetry
 @MainActor
 final class AppLifecycleController: NSObject, NSApplicationDelegate {
     let appState: AppState
+#if !APPSTORE
+    let softwareUpdater = SoftwareUpdater()
+#endif
 
     override init() {
         // All collectors; GPU, energy and processes are sampled only on demand.
@@ -32,6 +35,9 @@ final class AppLifecycleController: NSObject, NSApplicationDelegate {
         workspaceCenter.addObserver(self, selector: #selector(systemWillSleep(_:)), name: NSWorkspace.willSleepNotification, object: nil)
         workspaceCenter.addObserver(self, selector: #selector(systemDidWake(_:)), name: NSWorkspace.didWakeNotification, object: nil)
         appState.start()
+#if !APPSTORE
+        softwareUpdater.start()
+#endif
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

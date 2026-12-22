@@ -2,7 +2,8 @@ import PulseDeckCore
 import SwiftUI
 
 /// Preferences (SPEC §32): General (launch at login, window behaviour), Navigation, Sidebar
-/// (which disks and interfaces the Performance list shows) and Menu Bar.
+/// (which disks and interfaces the Performance list shows), Menu Bar and, in the Direct edition,
+/// Updates.
 struct SettingsView: View {
     var body: some View {
         TabView {
@@ -18,6 +19,11 @@ struct SettingsView: View {
             Tab("Menu Bar", systemImage: "menubar.rectangle") {
                 MenuBarSettings()
             }
+#if !APPSTORE
+            Tab("Updates", systemImage: "arrow.down.circle") {
+                UpdateSettings()
+            }
+#endif
         }
         .frame(width: 440)
     }
@@ -48,7 +54,7 @@ private struct GeneralSettings: View {
                     }
                 }
             } header: {
-                Text("Updates")
+                Text("Refresh")
             } footer: {
                 Text("Charts scroll smoothly only while the window is in front, and never with Reduce Motion. Hold Control to pause updates in the window.")
                     .font(.caption)
@@ -114,6 +120,45 @@ private struct NavigationSettings: View {
         .formStyle(.grouped)
     }
 }
+
+#if !APPSTORE
+private struct UpdateSettings: View {
+    @Environment(SoftwareUpdater.self) private var updater
+
+    private var version: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "—"
+    }
+
+    var body: some View {
+        @Bindable var updater = updater
+        Form {
+            Section {
+                Toggle("Check for updates automatically", isOn: $updater.checksAutomatically)
+                Toggle("Download and install updates automatically", isOn: $updater.installsAutomatically)
+                    .disabled(!updater.checksAutomatically)
+            } footer: {
+                Text("PulseDeck checks at launch and once a day. With automatic installation it restarts by itself as soon as a new version is ready.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Section {
+                LabeledContent("Installed version", value: version)
+                LabeledContent("Last checked") {
+                    if let lastCheck = updater.lastCheck {
+                        Text(lastCheck, format: .dateTime.day().month().year().hour().minute())
+                    } else {
+                        Text("Never")
+                    }
+                }
+                LabeledContent("Look for a new version") {
+                    Button("Check Now") { updater.checkNow() }
+                }
+            }
+        }
+        .formStyle(.grouped)
+    }
+}
+#endif
 
 private struct MenuBarSettings: View {
     @Environment(AppState.self) private var appState

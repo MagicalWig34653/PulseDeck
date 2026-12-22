@@ -25,6 +25,9 @@ struct PulseDeckApp: App {
         Settings {
             SettingsView()
                 .environment(lifecycle.appState)
+#if !APPSTORE
+                .environment(lifecycle.softwareUpdater)
+#endif
         }
     }
 }

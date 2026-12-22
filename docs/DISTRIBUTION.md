@@ -8,6 +8,7 @@ PulseDeck ships in two editions built from the same sources:
 | Bundle ID | `de.linolaske.PulseDeck` | `de.linolaske.PulseDeck.appstore` |
 | App Sandbox | off (hardened runtime on) | **on** (`packaging/appstore/PulseDeck.entitlements`) |
 | Compile flag | – | `APPSTORE` |
+| Updates | Sparkle 2, signed appcast on GitHub Releases | by the App Store (no Sparkle) |
 | Signing | Developer ID Application, notarized | Apple Distribution + Mac Installer Distribution |
 | Feature set | everything | whatever the sandbox permits (see below) |
 | Version | `MARKETING_VERSION` passed by the script | `MARKETING_VERSION` in the target (0.8.0), build number via script |
@@ -55,9 +56,28 @@ states; **this gating has not been done yet** — check each page in a TestFligh
 scripts/release-direct.sh v0.9.0
 ```
 
+Needs German release notes in `docs/release-notes/0.9.0.md` first (the update window shows them).
 Archives the `PulseDeck` scheme, exports with Developer ID (`packaging/ExportOptions-DeveloperID.plist`),
-builds the DMG (`scripts/build-dmg.sh`), notarizes it, staples the ticket, checks the app with `spctl`,
-writes the `.sha256` and attaches both to the GitHub release (creating it if needed, `--clobber` otherwise).
-The DMG itself is not code-signed (the cloud-managed identity is not usable by `codesign`); Gatekeeper
-accepts it through the stapled notarization ticket. v0.8.0's assets were replaced with this notarized build.
+checks the edition (`scripts/verify-edition.sh`), builds the DMG (`scripts/build-dmg.sh`), notarizes and
+staples it, checks the app with `spctl`, writes the `.sha256`, signs the Sparkle appcast and attaches all
+three to the GitHub release (creating it if needed, `--clobber` otherwise). The release is marked as
+**latest** and not a pre-release, because installed apps read
+`releases/latest/download/appcast.xml`. The DMG itself is not code-signed (the cloud-managed identity is
+not usable by `codesign`); Gatekeeper accepts it through the stapled notarization ticket.
 Tag pushes from cloud sessions are rejected, so the script (run on the Mac) creates releases via `gh`.
+
+## Updates (Sparkle)
+
+- The app (`PulseDeck/System/SoftwareUpdater.swift`, Settings → Updates) checks at launch and daily,
+  downloads, installs and relaunches. Keys are in `packaging/Direct-Info.plist`; feed URL and public key
+  are the build settings `SPARKLE_FEED_URL` / `SPARKLE_PUBLIC_KEY` of the `PulseDeck` target.
+- The private EdDSA key exists **only in the login keychain** of the owner's Mac (account
+  `de.linolaske.PulseDeck`), never in the repository. On the first release macOS asks whether
+  `generate_appcast` may read it: choose **Always Allow**.
+- Losing the key means installed copies accept no further update. Back it up once to a safe place
+  outside the repo: `build/spm/artifacts/sparkle/Sparkle/bin/generate_keys --account de.linolaske.PulseDeck -x <file>`.
+- v0.8.0 and older have no updater: users install the first Sparkle release by hand.
+- Test without publishing: `scripts/e2e-update.sh` builds two versions, installs the older one and waits
+  until it has updated itself (throwaway key, own bundle ID, localhost feed).
+- Ad-hoc signed builds need `ENABLE_HARDENED_RUNTIME=NO` in Release (library validation otherwise refuses
+  to load Sparkle); the CI workflows pass it.

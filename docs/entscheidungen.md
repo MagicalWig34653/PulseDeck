@@ -1,0 +1,13 @@
+# Entscheidungen
+
+## 22.12.2026 – Updates in der App (Karte F891AA6C)
+
+| Entscheidung | Grund |
+|---|---|
+| Sparkle 2 nur in der Direct-Fassung; die Store-Fassung wird in CI und vor jedem TestFlight-Upload darauf geprüft (`scripts/verify-edition.sh`). | Auftrag; der App Store aktualisiert selbst. |
+| Appcast liegt am jeweils neuesten GitHub-Release (`releases/latest/download/appcast.xml`). `release-direct.sh` setzt das Release dafür auf „latest“, nicht „pre-release“. | Vorab-Versionen sind über diese Adresse unsichtbar; kein zweiter Ablageort nötig. |
+| Appcast und Download sind EdDSA-signiert; der private Schlüssel liegt nur im Schlüsselbund (Konto `de.linolaske.PulseDeck`). | Öffentliches Repo. |
+| Bei „automatisch installieren“ wird sofort installiert und neu gestartet, nicht erst beim Beenden. | Eine Menüleisten-App wird selten beendet. |
+| Oberfläche der Einstellungen und des Update-Fensters bleibt Englisch wie die ganze App; Versionshinweise sind Deutsch. | Die App hat keine deutsche Sprachfassung; gemischte Sprachen wirken wie ein Fehler. |
+| Kein zusätzlicher Menüpunkt „Check for Updates…“; nur Einstellungen → Updates. | Jede Funktion genau einmal. |
+| Der Abschnitt „Updates“ unter General (Aktualisierungstakt der Anzeige) heißt jetzt „Refresh“. | Sonst zwei verschiedene „Updates“. |

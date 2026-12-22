@@ -68,6 +68,7 @@ jobs:
             CURRENT_PROJECT_VERSION='${{ github.run_number }}' \
             CODE_SIGN_STYLE=Manual \
             CODE_SIGN_IDENTITY=- \
+            ENABLE_HARDENED_RUNTIME=NO \
             DEVELOPMENT_TEAM= \
             | tee build/xcodebuild-release.log
 
