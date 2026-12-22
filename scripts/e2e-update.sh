@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 work="$PWD/build/e2e"
 bundle=de.linolaske.PulseDeck.updatetest
 port="${PORT:-8765}"
-url="http://127.0.9.0:$port"
+url="http://127.0.0.1:$port"
 
 if [[ "${1:-}" != --skip-build ]]; then
   rm -rf "$work"
@@ -42,7 +42,7 @@ version() { /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$ins
 # Only processes started from the test folder; never matches an installed PulseDeck.
 app_pid() { ps -axo pid=,command= | awk -v exe="$installed/Contents/MacOS/PulseDeck" 'index($0, exe) && !found++ {print $1}'; }
 
-python3 -I -u -m http.server "$port" --bind 127.0.9.0 --directory "$work/0.9.1/appcast" > "$work/server.log" 2>&1 &
+python3 -I -u -m http.server "$port" --bind 127.0.0.1 --directory "$work/0.9.1/appcast" > "$work/server.log" 2>&1 &
 server=$!
 cleanup() {
   kill "$server" 2>/dev/null || true
