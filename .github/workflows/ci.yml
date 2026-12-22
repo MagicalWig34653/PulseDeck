@@ -79,8 +79,10 @@ jobs:
         run: scripts/test-verify-launch.sh
 
       - name: Upload logs
-        if: always()
+        if: failure()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 3
           name: xcodebuild-logs
           path: xcodebuild-*.log

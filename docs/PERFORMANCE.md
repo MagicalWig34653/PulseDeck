@@ -21,8 +21,8 @@ The development environment has no Mac, so measurements run on GitHub's macOS 26
 - **Memory**: resident size every minute and the physical footprint (`footprint`) at the end of D.
 - **Wakeups/energy**: `top` `IDLEW` and `POWER` columns for the last 10 s of D.
 - **Where the time goes**: `sample(1)` call trees for A–C, summarised per PulseDeck function by
-  `scripts/sample-summary.py`; an Instruments Time Profiler trace (`xctrace`) of B is uploaded as an
-  artifact for inspection in Instruments.
+  `scripts/sample-summary.py`; an Instruments Time Profiler trace (`xctrace`) of B is recorded; the
+  artifact is uploaded only when the run fails (kept 3 days).
 
 Trigger it with *Run workflow* on `main`, or push a commit whose message contains `[profile]`.
 

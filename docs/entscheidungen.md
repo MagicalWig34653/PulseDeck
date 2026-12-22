@@ -30,3 +30,8 @@ mit Begründung in [`TECHNICAL_LIMITATIONS.md`](../TECHNICAL_LIMITATIONS.md).
 | Schalter „Hide Dock icon“ (Standard aus) in beiden Fassungen; nur `DockIcon.apply` setzt die Aktivierungsart. | Lino 22.12. 09:26. |
 | Testkopien: einzeln, per LaunchServices gestartet (`open`), ohne Dock- und Menüleisten-Symbol (`hideDockIcon`, `hideMenuBarItemForTests`), danach beendet und gelöscht. | Direkt aus der Agenten-Sitzung gestartete Kopien blieben als tote Symbole im Dock. |
 | Testläufe auf dem Mac nehmen nie den Fokus (`open -g`); Prüfungen, die nur mit sichtbaren Fenstern gehen, bleiben offen statt zu laufen. | Lino 22.12.: Testfenster stahlen den Maus-Fokus beim Arbeiten. |
+
+## 22.12.2026 – Pflege-Runde
+
+- **CI-Artefakte nur bei rotem Lauf, 3 Tage.** GitHub-Actions-Speicher war voll. Ausnahme: der
+  Screenshot-Lauf mit `commit: false` lädt die Bilder weiter hoch, sie gäbe es sonst nirgends.
