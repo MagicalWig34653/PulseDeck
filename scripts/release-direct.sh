@@ -27,6 +27,8 @@ xcodebuild -exportArchive -archivePath "$out/PulseDeck.xcarchive" \
   -exportOptionsPlist packaging/ExportOptions-DeveloperID.plist -exportPath "$out/export" -allowProvisioningUpdates
 app="$out/export/PulseDeck.app"
 scripts/verify-edition.sh "$app" direct
+# Before notarizing and publishing: same team everywhere, library validation on, and the app starts.
+scripts/verify-launch.sh "$app" --release
 # The appcast must be signed with the key the app trusts, else no installed copy accepts the update.
 if [[ -z "${SPARKLE_KEY_FILE:-}" ]]; then
   [[ "$("$sparkle_bin/generate_keys" --account "$sparkle_account" -p)" == \

@@ -75,6 +75,9 @@ jobs:
             | tee xcodebuild-test-appstore.log
           scripts/verify-edition.sh DerivedData-AppStore/Build/Products/Debug/PulseDeck.app store
 
+      - name: Test the launch check used by the release script
+        run: scripts/test-verify-launch.sh
+
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4

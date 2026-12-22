@@ -55,13 +55,15 @@ trap cleanup EXIT
 sleep 1
 
 echo "==> Starting $(version) from $installed"
-open -n "$installed"
+scripts/verify-launch.sh "$installed" --release --open
 for _ in $(seq 20); do old_pid="$(app_pid)"; [[ -n "$old_pid" ]] && break; sleep 0.5; done
 [[ -n "${old_pid:-}" ]] || { echo "FAIL: the old version did not start" >&2; exit 1; }
 for _ in $(seq 180); do
   new_pid="$(app_pid)"
   if [[ "$(version)" == 0.9.1 && -n "$new_pid" && "$new_pid" != "$old_pid" ]]; then
-    codesign --verify --deep --strict "$installed"
+    scripts/verify-launch.sh "$installed" --release
+    spctl -a -vv "$installed"
+    codesign -dvv "$installed/Contents/Frameworks/Sparkle.framework" 2>&1 | grep TeamIdentifier
     cat "$work/server.log"
     echo "OK: updated itself 0.9.0 -> $(version) and relaunched (pid $old_pid -> $new_pid)"
     exit 0

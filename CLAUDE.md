@@ -155,6 +155,9 @@ Keep Darwin readers thin.
 
 ## How to build and verify
 
+**On a Mac, never `open` a locally built app directly:** `scripts/verify-launch.sh <app> --open` checks
+the signature first, so a broken build does not raise a crash dialog on the owner's screen.
+
 **Cloud sessions run on Linux without Xcode.** Only `PulseDeckCore` can be compiled locally:
 ```sh
 source <(scripts/setup-linux-swift.sh /tmp/swift-toolchain)   # ~1 min, downloads Swift 6.2.3

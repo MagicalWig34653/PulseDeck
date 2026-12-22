@@ -79,5 +79,8 @@ Tag pushes from cloud sessions are rejected, so the script (run on the Mac) crea
 - v0.8.0 and older have no updater: users install the first Sparkle release by hand.
 - Test without publishing: `scripts/e2e-update.sh` builds two versions, installs the older one and waits
   until it has updated itself (throwaway key, own bundle ID, localhost feed).
+- **Never open a locally built app directly.** Use `scripts/verify-launch.sh <app> --open`: it checks
+  the signatures first and does not launch a build that dyld would refuse (no crash dialog).
+  `release-direct.sh` runs it with `--release` (same team, hardened runtime, library validation).
 - Ad-hoc signed builds need `ENABLE_HARDENED_RUNTIME=NO` in Release (library validation otherwise refuses
   to load Sparkle); the CI workflows pass it.
