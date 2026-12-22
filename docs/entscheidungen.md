@@ -11,3 +11,5 @@
 | Oberfläche der Einstellungen und des Update-Fensters bleibt Englisch wie die ganze App; Versionshinweise sind Deutsch. | Die App hat keine deutsche Sprachfassung; gemischte Sprachen wirken wie ein Fehler. |
 | Kein zusätzlicher Menüpunkt „Check for Updates…“; nur Einstellungen → Updates. | Jede Funktion genau einmal. |
 | Der Abschnitt „Updates“ unter General (Aktualisierungstakt der Anzeige) heißt jetzt „Refresh“. | Sonst zwei verschiedene „Updates“. |
+| Ad-hoc signierte Release-Builds (CI-DMG, Screenshots, Profil) bauen ohne Hardened Runtime. | Sonst verweigert macOS das Laden von Sparkle und die App startet nicht; offizielle Builds (Developer ID) bleiben gehärtet. |
+| Updater-Test läuft mit Wegwerf-Schlüssel und eigener Bundle-ID. | Ein installiertes PulseDeck und der echte Schlüssel bleiben unberührt. |
