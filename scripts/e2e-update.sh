@@ -9,20 +9,20 @@ cd "$(dirname "$0")/.."
 work="$PWD/build/e2e"
 bundle=de.linolaske.PulseDeck.updatetest
 port="${PORT:-8765}"
-url="http://127.0.0.1:$port"
+url="http://127.0.9.0:$port"
 
 if [[ "${1:-}" != --skip-build ]]; then
   rm -rf "$work"
   mkdir -p "$work"
   public="$(swift scripts/sparkle-test-key.swift "$work/test-key")"
   build() { # <version> <notarize>
-    printf '## PulseDeck %s\n\n- PulseDeck aktualisiert sich jetzt selbst.\n- Neue Einstellungen unter „Updates“.\n' "$1" > "$work/$1.md"
+    printf '## Neu in PulseDeck %s\n\n- PulseDeck sucht jetzt selbst nach neuen Versionen und installiert sie.\n- Neue Einstellungen unter „Updates“: automatisch suchen, automatisch installieren, jetzt suchen.\n' "$1" > "$work/$1.md"
     OUT="$work/$1" NOTES="$work/$1.md" PUBLISH=0 NOTARIZE="$2" SPARKLE_KEY_FILE="$work/test-key" \
       DOWNLOAD_URL_PREFIX="$url/" scripts/release-direct.sh "v$1" PRODUCT_BUNDLE_IDENTIFIER="$bundle" \
       SPARKLE_FEED_URL="$url/appcast.xml" SPARKLE_PUBLIC_KEY="$public"
   }
-  build 0.0.1 0
-  build 0.0.2 "${NOTARIZE:-1}"
+  build 0.9.0 0
+  build 0.9.1 "${NOTARIZE:-1}"
 fi
 
 # Not inside the checkout: on an external volume macOS asks for permission before the updater may
@@ -35,14 +35,14 @@ if ps -axo command= | grep -F "$target/" | grep -v grep >/dev/null; then
 fi
 rm -rf "$target"
 mkdir -p "$target"
-ditto "$work/0.0.1/export/PulseDeck.app" "$installed"
+ditto "$work/0.9.0/export/PulseDeck.app" "$installed"
 defaults delete "$bundle" >/dev/null 2>&1 || true
 
 version() { /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$installed/Contents/Info.plist" 2>/dev/null || true; }
 # Only processes started from the test folder; never matches an installed PulseDeck.
 app_pid() { ps -axo pid=,command= | awk -v exe="$installed/Contents/MacOS/PulseDeck" 'index($0, exe) && !found++ {print $1}'; }
 
-python3 -I -u -m http.server "$port" --bind 127.0.0.1 --directory "$work/0.0.2/appcast" > "$work/server.log" 2>&1 &
+python3 -I -u -m http.server "$port" --bind 127.0.9.0 --directory "$work/0.9.1/appcast" > "$work/server.log" 2>&1 &
 server=$!
 cleanup() {
   kill "$server" 2>/dev/null || true
@@ -60,10 +60,10 @@ for _ in $(seq 20); do old_pid="$(app_pid)"; [[ -n "$old_pid" ]] && break; sleep
 [[ -n "${old_pid:-}" ]] || { echo "FAIL: the old version did not start" >&2; exit 1; }
 for _ in $(seq 180); do
   new_pid="$(app_pid)"
-  if [[ "$(version)" == 0.0.2 && -n "$new_pid" && "$new_pid" != "$old_pid" ]]; then
+  if [[ "$(version)" == 0.9.1 && -n "$new_pid" && "$new_pid" != "$old_pid" ]]; then
     codesign --verify --deep --strict "$installed"
     cat "$work/server.log"
-    echo "OK: updated itself 0.0.1 -> $(version) and relaunched (pid $old_pid -> $new_pid)"
+    echo "OK: updated itself 0.9.0 -> $(version) and relaunched (pid $old_pid -> $new_pid)"
     exit 0
   fi
   sleep 1
