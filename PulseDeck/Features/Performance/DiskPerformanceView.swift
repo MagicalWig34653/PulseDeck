@@ -60,6 +60,7 @@ struct DiskPerformanceView: View {
                             StatisticView(label: "Active Time", value: selected.activeTime.map(Format.percent),
                                           help: "macOS exposes no busy-time counter for storage devices.")
                         }
+                        DiskHealthSection(health: selected.health)
                         DetailSection(title: "Capacity") {
                             StatisticView(label: "Capacity", value: selected.capacityBytes.map(Format.storage))
                             StatisticView(label: "Available", value: selected.availableBytes.map(Format.storage),
@@ -114,6 +115,68 @@ struct DiskPerformanceView: View {
     private static func used(_ disk: DiskSnapshot) -> MetricState<String> {
         disk.capacityBytes.flatMap { capacity in
             disk.availableBytes.map { available in Format.storage(capacity > available ? capacity - available : 0) }
+        }
+    }
+}
+
+/// Temperature and SMART report of one drive, or in plain words why there is none. Disk images
+/// have no drive behind them, so they get no section.
+private struct DiskHealthSection: View {
+    let health: MetricState<DiskHealth>
+
+    var body: some View {
+        switch health {
+        case .available(let health):
+            DetailSection(title: "Health") {
+                StatisticView(label: "Temperature", value: .available(Format.temperature(Double(health.temperatureCelsius))))
+                StatisticView(label: "Condition", value: .available(Self.condition(health.status)),
+                              help: "From the drive's own warnings, spare blocks and wear.")
+                StatisticView(label: "Wear", value: .available(Format.percent(Double(health.percentageUsed) / 100)),
+                              help: "Share of the rated write endurance used. A drive keeps working past 100 %, but is no longer covered by its rating.")
+                StatisticView(label: "Spare Blocks", value: .available(Format.percent(Double(health.availableSparePercent) / 100)),
+                              help: "Reserve blocks left to replace failing ones.")
+                StatisticView(label: "Lifetime Written", value: .available(Format.storage(health.bytesWritten)),
+                              help: "Over the drive's whole life.")
+                StatisticView(label: "Lifetime Read", value: .available(Format.storage(health.bytesRead)),
+                              help: "Over the drive's whole life.")
+                StatisticView(label: "Power-On Time", value: .available(String(localized: "\(health.powerOnHours.formatted()) hours")))
+                StatisticView(label: "Power Cycles", value: .available(health.powerCycles.formatted()))
+                StatisticView(label: "Unsafe Shutdowns", value: .available(health.unsafeShutdowns.formatted()),
+                              help: "Times the drive lost power without being shut down first.")
+                StatisticView(label: "Media Errors", value: .available(health.mediaErrors.formatted()),
+                              help: "Data the drive could not recover.")
+            }
+        case .unavailable(.unsupportedHardware):
+            note("This drive, or the way it is connected, passes no temperature or health data to macOS. USB enclosures and network drives usually do not; NVMe drives built in or in a Thunderbolt / USB4 enclosure do.")
+        case .unavailable(.permissionDenied):
+            #if APPSTORE
+            note("The App Store edition of PulseDeck is not allowed to read temperature and health data. The direct download from GitHub can.")
+            #else
+            note("macOS did not allow PulseDeck to read this drive's temperature and health data.")
+            #endif
+        case .unavailable(.transientFailure):
+            note("The drive did not answer the health request. PulseDeck tries again in a few seconds.")
+        case .unavailable, .notSampled:
+            EmptyView()
+        }
+    }
+
+    private func note(_ text: LocalizedStringResource) -> some View {
+        GroupBox {
+            SourceNote(text: text)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(8)
+        } label: {
+            Text("Health")
+                .font(.headline)
+        }
+    }
+
+    private static func condition(_ status: DiskHealth.Status) -> String {
+        switch status {
+        case .good: String(localized: "Good")
+        case .warning: String(localized: "Warning")
+        case .wornOut: String(localized: "Worn out")
         }
     }
 }

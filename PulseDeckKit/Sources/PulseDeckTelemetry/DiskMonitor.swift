@@ -1,4 +1,5 @@
 #if os(macOS)
+import CNVMeSMART
 import Darwin
 import Foundation
 import IOKit
@@ -48,6 +49,11 @@ public actor DiskMonitor: TelemetryProvider {
         var bus: String?
     }
 
+    /// Temperature moves slowly; each read opens a user client on the drive.
+    private static let healthRefreshInterval: Duration = .seconds(10)
+
+    private var health: [String: MetricState<DiskHealth>] = [:]
+    private var healthReadAt: MonotonicInstant?
     private var tracker = CounterRateTracker<String>()
     private var descriptions: [UInt64: DiskDescription] = [:]
     private var availableSpace: [String: MetricState<UInt64>] = [:]
@@ -67,6 +73,7 @@ public actor DiskMonitor: TelemetryProvider {
         }
         let names = Set(disks.map(\.bsdName))
         refreshAvailableSpace(for: names, at: instant)
+        refreshHealth(for: disks, at: instant)
 
         var snapshots: [DiskSnapshot] = []
         snapshots.reserveCapacity(disks.count)
@@ -92,7 +99,8 @@ public actor DiskMonitor: TelemetryProvider {
                 bus: disk.bus,
                 mountPoints: volumeDetails[disk.bsdName]?.mountPoints ?? [],
                 snapshotCount: volumeDetails[disk.bsdName]?.snapshotCount ?? .unavailable(.awaitingBaseline),
-                snapshotBytes: .unavailable(.noPublicAPI)
+                snapshotBytes: .unavailable(.noPublicAPI),
+                health: health[disk.bsdName] ?? .unavailable(.awaitingBaseline)
             ))
         }
         tracker.retainOnly(names)
@@ -103,6 +111,7 @@ public actor DiskMonitor: TelemetryProvider {
     public func invalidateBaselines() {
         tracker.reset()
         availableSpaceReadAt = nil
+        healthReadAt = nil
     }
 
     /// Internal devices first, then external, then disk images; by BSD unit number within.
@@ -241,6 +250,45 @@ public actor DiskMonitor: TelemetryProvider {
             }
         }
         return names
+    }
+
+    // MARK: - Health (L‑16)
+
+    private func refreshHealth(for disks: [RawDisk], at instant: MonotonicInstant) {
+        if disks.allSatisfy({ health[$0.bsdName] != nil }),
+           let readAt = healthReadAt,
+           instant.nanoseconds(since: readAt) < Self.healthRefreshInterval.nanosecondsClamped {
+            return
+        }
+        healthReadAt = instant
+        health = Dictionary(uniqueKeysWithValues: disks.map { disk in
+            (disk.bsdName, disk.connection == .diskImage ? .unavailable(.notApplicable) : Self.readHealth(ofDisk: disk.bsdName))
+        })
+    }
+
+    /// The SMART service is an ancestor of the media: the block storage device that says
+    /// `NVMe SMART Capable`. Without one (USB bridges, network and SATA drives) there is nothing
+    /// to read.
+    private static func readHealth(ofDisk bsdName: String) -> MetricState<DiskHealth> {
+        guard let matching = IOBSDNameMatching(kIOMainPortDefault, 0, bsdName) else { return .unavailable(.sourceRemoved) }
+        var entry = IOServiceGetMatchingService(kIOMainPortDefault, matching)
+        while entry != 0 {
+            if property(entry, "NVMe SMART Capable") as? Bool == true {
+                defer { IOObjectRelease(entry) }
+                var log = [UInt8](repeating: 0, count: Int(PD_NVME_SMART_LOG_SIZE))
+                let result = log.withUnsafeMutableBufferPointer { buffer in
+                    buffer.baseAddress.map { pd_nvme_smart_read(entry, $0) } ?? kIOReturnNoMemory
+                }
+                // The App Sandbox refuses the user client (reported as "no resources").
+                guard result == kIOReturnSuccess else { return .unavailable(.permissionDenied) }
+                return DiskHealth(nvmeLog: log).map { .available($0) } ?? .unavailable(.transientFailure("empty SMART log"))
+            }
+            var parent: io_registry_entry_t = 0
+            let found = IORegistryEntryGetParentEntry(entry, kIOServicePlane, &parent)
+            IOObjectRelease(entry)
+            entry = found == KERN_SUCCESS ? parent : 0
+        }
+        return .unavailable(.unsupportedHardware)
     }
 
     // MARK: - Free space
