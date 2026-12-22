@@ -34,7 +34,7 @@ struct NeuralEnginePerformanceView: View {
                         accessibilityLabel: Text("Neural Engine activity")
                     )
                     .frame(height: 200)
-                    SourceNote(text: "The chart shows when the Neural Engine was switched on (100%) or off (0%), not how hard it worked: macOS reports no load or power figure for it. It stays on for about a second after its last task. Read from an undocumented macOS driver value.")
+                    SourceNote(text: "The chart shows when the Neural Engine was switched on (100%) or off (0%), not how hard it worked: macOS reports no load or power figure for it. It stays on for a few seconds after its last task. Read from an undocumented macOS driver value.")
 
                     DetailSection(title: "Activity") {
                         StatisticView(label: "Now", value: state?.map(\.activityLabel) ?? .notSampled)
