@@ -129,7 +129,8 @@ The product owner approves each milestone explicitly. Ask before starting one un
   build in /Applications (ad-hoc builds may be refused by `SMAppService`), VoiceOver pass by ear.
 
 ## Distribution
-Two editions, local release scripts, credentials and sandbox limits: [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md).
+Two editions, local release scripts, self-update (Sparkle, Direct only), credentials and sandbox limits:
+[`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md). Decisions: [`docs/entscheidungen.md`](docs/entscheidungen.md).
 Owner decision: GitHub must not build official releases; the assistant uploads the notarized DMG itself.
 
 ## Repository map
@@ -155,6 +156,9 @@ appends to `SystemHistory`) → SwiftUI. All maths belongs in `PulseDeckCore`, w
 Keep Darwin readers thin.
 
 ## How to build and verify
+
+**On a Mac, never `open` a locally built app directly:** `scripts/verify-launch.sh <app> --open` checks
+the signature first, so a broken build does not raise a crash dialog on the owner's screen.
 
 **Cloud sessions run on Linux without Xcode.** Only `PulseDeckCore` can be compiled locally:
 ```sh
