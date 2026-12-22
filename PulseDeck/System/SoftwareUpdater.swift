@@ -10,23 +10,39 @@ import Sparkle
 final class SoftwareUpdater: NSObject, SPUUpdaterDelegate {
     @ObservationIgnored private var controller: SPUStandardUpdaterController?
 
-    /// Both are persisted by Sparkle in the user defaults; the defaults are in the Info.plist.
-    var checksAutomatically = true {
-        didSet { controller?.updater.automaticallyChecksForUpdates = checksAutomatically }
+    /// Read from Sparkle on every access: it persists them, and reports automatic installation as off
+    /// while automatic checks are off, so a stored copy would go stale.
+    var checksAutomatically: Bool {
+        get {
+            access(keyPath: \.checksAutomatically)
+            return controller?.updater.automaticallyChecksForUpdates ?? true
+        }
+        set {
+            withMutation(keyPath: \.checksAutomatically) {
+                controller?.updater.automaticallyChecksForUpdates = newValue
+            }
+        }
     }
-    var installsAutomatically = true {
-        didSet { controller?.updater.automaticallyDownloadsUpdates = installsAutomatically }
+    var installsAutomatically: Bool {
+        get {
+            access(keyPath: \.installsAutomatically)
+            access(keyPath: \.checksAutomatically)
+            return controller?.updater.automaticallyDownloadsUpdates ?? true
+        }
+        set {
+            withMutation(keyPath: \.installsAutomatically) {
+                controller?.updater.automaticallyDownloadsUpdates = newValue
+            }
+        }
     }
     private(set) var lastCheck: Date?
 
     func start() {
         let controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: self, userDriverDelegate: nil)
-        checksAutomatically = controller.updater.automaticallyChecksForUpdates
-        installsAutomatically = controller.updater.automaticallyDownloadsUpdates
         lastCheck = controller.updater.lastUpdateCheckDate
         self.controller = controller
         // Sparkle's own schedule waits up to a day; also look on every launch.
-        if checksAutomatically {
+        if controller.updater.automaticallyChecksForUpdates {
             controller.updater.checkForUpdatesInBackground()
         }
     }
