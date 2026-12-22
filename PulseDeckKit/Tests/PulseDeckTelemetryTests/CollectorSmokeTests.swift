@@ -209,6 +209,16 @@ struct CollectorSmokeTests {
         print("Containers:", String(describing: containers.unavailableReason), containers.value.map { "\($0.engineName) \($0.engineVersion ?? "?") \($0.containers.count)" } ?? "-")
     }
 
+    @Test func diskHealth() async throws {
+        let disks = try #require(await DiskMonitor().sample(at: clock.now()).value)
+        for disk in disks where disk.connection != .diskImage {
+            print("Disk health:", disk.id, disk.name, disk.health.value.map { "\($0.temperatureCelsius) °C, used \($0.percentageUsed) %, \($0.status)" } ?? String(describing: disk.health.unavailableReason))
+            if let health = disk.health.value {
+                #expect((-20...120).contains(health.temperatureCelsius))
+            }
+        }
+    }
+
     @Test func usb() async throws {
         let usb = try #require(await USBMonitor().sample(at: clock.now()).value)
         for controller in usb.controllers {

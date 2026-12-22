@@ -60,14 +60,14 @@ struct MainWindowView: View {
     }
 
     /// Optional `initialCategory` / `initialSection` preferences (e.g. launch arguments
-    /// `-initialCategory network`, `-initialSection processes`) open a specific page; used for
+    /// `-initialCategory network` or `disk:disk6`, `-initialSection processes`) open a specific page; used for
     /// automated screenshots.
     private func applyInitialCategory() {
         let defaults = UserDefaults.standard
         if let raw = defaults.string(forKey: PreferenceKey.initialCategory),
-           let initial = ResourceCategory(rawValue: raw) {
+           let initial = PerformanceItem(rawValue: raw) {
             section = .performance
-            item = .category(initial)
+            item = initial
         }
         if let raw = defaults.string(forKey: PreferenceKey.initialSection),
            let initial = AppSection(rawValue: raw) {
