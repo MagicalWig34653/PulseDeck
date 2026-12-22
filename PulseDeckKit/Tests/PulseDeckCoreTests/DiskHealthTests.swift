@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import PulseDeckCore
 
@@ -51,5 +52,68 @@ struct DiskHealthTests {
         #expect(DiskHealth(nvmeLog: [UInt8](repeating: 0, count: 100)) == nil)
         // An all-zero page is no reading; 0 K must not show as −273 °C.
         #expect(DiskHealth(nvmeLog: [UInt8](repeating: 0, count: 512)) == nil)
+    }
+}
+
+@Suite("Drive temperature limits and history")
+struct DiskTemperatureTests {
+    private var log: [UInt8] {
+        var log = [UInt8](repeating: 0, count: 512)
+        log[1] = 0x3C  // 316 K
+        log[2] = 0x01
+        return log
+    }
+
+    /// Identify Controller data with WCTEMP at byte 266 and CCTEMP at byte 268, both in Kelvin.
+    private func identify(warning: UInt16, critical: UInt16) -> [UInt8] {
+        var data = [UInt8](repeating: 0, count: 4096)
+        for (offset, value) in [(266, warning), (268, critical)] {
+            data[offset] = UInt8(value & 0xFF)
+            data[offset + 1] = UInt8(value >> 8)
+        }
+        return data
+    }
+
+    private func snapshot(disks: [DiskSnapshot]) -> SystemSnapshot {
+        SystemSnapshot(
+            sequence: 1,
+            timestamp: SampleTimestamp(monotonic: MonotonicInstant(nanoseconds: 1_000_000_000), wallClock: Date(timeIntervalSince1970: 1)),
+            samplingMode: .foreground,
+            cpu: .notSampled, memory: .notSampled, disks: .available(disks), network: .unavailable(.notImplemented),
+            gpu: .notSampled, energy: .notSampled, processes: .notSampled
+        )
+    }
+
+    @Test func readsTheDrivesOwnLimits() throws {
+        let health = try #require(DiskHealth(nvmeLog: log, identifyController: identify(warning: 358, critical: 360)))
+        #expect(health.warningTemperatureCelsius == 85)
+        #expect(health.criticalTemperatureCelsius == 87)
+    }
+
+    @Test func unreportedLimitsStayUnknown() throws {
+        let zero = try #require(DiskHealth(nvmeLog: log, identifyController: identify(warning: 0, critical: 0)))
+        #expect(zero.warningTemperatureCelsius == nil)
+        #expect(zero.criticalTemperatureCelsius == nil)
+        let missing = try #require(DiskHealth(nvmeLog: log))
+        #expect(missing.warningTemperatureCelsius == nil)
+        #expect(missing.criticalTemperatureCelsius == nil)
+    }
+
+    @Test func historyKeepsEachDrivesTemperature() throws {
+        let health = try #require(DiskHealth(nvmeLog: log))
+        var history = SystemHistory()
+        let disk = DiskSnapshot(
+            id: "disk0", name: "Test", connection: .internal, isRemovable: false,
+            capacityBytes: .available(1), availableBytes: .available(1),
+            readBytesPerSecond: .available(0), writeBytesPerSecond: .available(0),
+            totalBytesRead: .available(0), totalBytesWritten: .available(0),
+            activeTime: .unavailable(.noPublicAPI), health: .available(health))
+        var silent = disk
+        silent.id = "disk1"
+        silent.health = .unavailable(.unsupportedHardware)
+        history.append(snapshot(disks: [disk, silent]))
+        #expect(history.diskTemperatures["disk0"]?.latest?.values == [43])
+        // A drive without a reading gets no line, not a line at zero.
+        #expect(history.diskTemperatures["disk1"] == nil)
     }
 }
