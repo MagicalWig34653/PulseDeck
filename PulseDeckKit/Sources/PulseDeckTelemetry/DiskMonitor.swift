@@ -276,12 +276,16 @@ public actor DiskMonitor: TelemetryProvider {
             if property(entry, "NVMe SMART Capable") as? Bool == true {
                 defer { IOObjectRelease(entry) }
                 var log = [UInt8](repeating: 0, count: Int(PD_NVME_SMART_LOG_SIZE))
+                var identify = [UInt8](repeating: 0, count: Int(PD_NVME_IDENTIFY_SIZE))
                 let result = log.withUnsafeMutableBufferPointer { buffer in
-                    buffer.baseAddress.map { pd_nvme_smart_read(entry, $0) } ?? kIOReturnNoMemory
+                    identify.withUnsafeMutableBufferPointer { identifyBuffer in
+                        guard let log = buffer.baseAddress, let identify = identifyBuffer.baseAddress else { return kIOReturnNoMemory }
+                        return pd_nvme_smart_read(entry, log, identify)
+                    }
                 }
                 // The App Sandbox refuses the user client (reported as "no resources").
                 guard result == kIOReturnSuccess else { return .unavailable(.permissionDenied) }
-                return DiskHealth(nvmeLog: log).map { .available($0) } ?? .unavailable(.transientFailure("empty SMART log"))
+                return DiskHealth(nvmeLog: log, identifyController: identify).map { .available($0) } ?? .unavailable(.transientFailure("empty SMART log"))
             }
             var parent: io_registry_entry_t = 0
             let found = IORegistryEntryGetParentEntry(entry, kIOServicePlane, &parent)

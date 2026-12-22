@@ -12,6 +12,10 @@ mit Begründung in [`TECHNICAL_LIMITATIONS.md`](../TECHNICAL_LIMITATIONS.md).
   verweigert den Zugriff (L‑16).
 - **2026-12-22 · Angeschlossene Geräte nur dann unter das Gehäuse hängen, wenn an dem Port genau eines
   hängt.** Bei Ketten sagt die Registry nicht, wohin sie gehören; dann stehen sie am Port.
+- **2026-12-22 · Warn- und kritische Temperatur kommen aus den Angaben der Platte (WCTEMP/CCTEMP).**
+  Keine eigenen Grenzwerte: nennt die Platte keine, steht „Not Available“.
+- **2026-12-22 · Temperaturverlauf wie alle Diagramme (letzte 60 s).** Ein längerer Verlauf wäre eine
+  zweite Diagrammart; gelesen wird weiter alle 10 s.
 
 ## 22.12.2026 – Updates in der App (Karte F891AA6C)
 
