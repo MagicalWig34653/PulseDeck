@@ -1,0 +1,149 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Neural Engine": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neural Engine"
+          }
+        }
+      }
+    },
+    "Not Available": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht verfügbar"
+          }
+        }
+      }
+    },
+    "PulseDeck found no Neural Engine it can read on this Mac. Intel Macs and virtual machines have none.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PulseDeck findet auf diesem Mac keine auslesbare Neural Engine. Intel-Macs und virtuelle Maschinen haben keine."
+          }
+        }
+      }
+    },
+    "%lld cores": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Kerne"
+          }
+        }
+      }
+    },
+    "Active": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktiv"
+          }
+        }
+      }
+    },
+    "Idle": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leerlauf"
+          }
+        }
+      }
+    },
+    "Neural Engine activity": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktivität der Neural Engine"
+          }
+        }
+      }
+    },
+    "The chart shows when the Neural Engine was switched on (100%) or off (0%), not how hard it worked: macOS reports no load or power figure for it. It stays on for about a second after its last task. Read from an undocumented macOS driver value.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Diagramm zeigt, wann die Neural Engine eingeschaltet (100 %) oder aus (0 %) war – nicht, wie stark sie arbeitete: macOS meldet dafür keine Last und keine Leistung. Sie bleibt nach der letzten Aufgabe etwa eine Sekunde an. Gelesen aus einem undokumentierten macOS-Treiberwert."
+          }
+        }
+      }
+    },
+    "Activity": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktivität"
+          }
+        }
+      }
+    },
+    "Now": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt"
+          }
+        }
+      }
+    },
+    "Active, Last 60 s": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktiv, letzte 60 s"
+          }
+        }
+      }
+    },
+    "Share of the last minute's measurements in which the Neural Engine was switched on.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anteil der Messungen der letzten Minute, in denen die Neural Engine eingeschaltet war."
+          }
+        }
+      }
+    },
+    "Cores": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kerne"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
