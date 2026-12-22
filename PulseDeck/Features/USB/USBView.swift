@@ -1,7 +1,7 @@
 import PulseDeckCore
 import SwiftUI
 
-/// USB section: the USB tree as a diagram — this Mac, its buses (host controllers), hubs and
+/// USB section: the USB tree as a diagram — this Mac, its USB4 / Thunderbolt ports, its buses (host controllers), hubs and
 /// devices — with each link's negotiated speed (the most that device can transfer; devices
 /// behind a hub share its link) and the bus power each device was allocated. macOS does not
 /// measure per-port power (TECHNICAL_LIMITATIONS.md L‑12), so the section shows allocations and
@@ -43,7 +43,7 @@ struct USBView: View {
                     summary("Buses", "\(snapshot.controllers.count)")
                     summary("Allocated Power", Self.allocatedPower(snapshot) ?? AppState.placeholder,
                             help: "Bus power the Mac granted to all USB devices together.")
-                    summary("Fastest Link", snapshot.controllers.compactMap(\.fastestSpeed).max()?.name ?? AppState.placeholder)
+                    summary("Fastest Link", (snapshot.thunderboltPorts + snapshot.controllers).compactMap(\.fastestSpeed).max()?.summaryName ?? AppState.placeholder)
                 }
 
                 ScrollView(.horizontal) {
@@ -54,7 +54,7 @@ struct USBView: View {
 
                 SpeedLegend()
 
-                SourceNote(text: "Power is the bus power each device requested and was allocated at 5 V (undocumented IORegistry value “UsbPowerSinkAllocation”) — not a measurement. Devices with their own power supply and USB‑C Power Delivery beyond 5 V are not included. Link speed is the negotiated maximum, not current traffic.")
+                SourceNote(text: "Power is the bus power each device requested and was allocated at 5 V (undocumented IORegistry value “UsbPowerSinkAllocation”) — not a measurement. Devices with their own power supply and USB‑C Power Delivery beyond 5 V are not included. Link speed is the negotiated maximum, not current traffic. USB4 / Thunderbolt ports and the devices tunneled through them are read from undocumented IORegistry values.")
                     .frame(maxWidth: 720, alignment: .leading)
             }
             .padding(20)
@@ -79,8 +79,8 @@ struct USBView: View {
 private struct USBTreeDiagram: View {
     let snapshot: USBSnapshot
 
-    private static let cardSize = CGSize(width: 220, height: 62)
-    private static let columnGap: CGFloat = 96
+    private static let cardSize = CGSize(width: 210, height: 62)
+    private static let columnGap: CGFloat = 76
     private static let rowGap: CGFloat = 18
 
     /// The diagram's root: this Mac, with the buses as children.
@@ -95,16 +95,21 @@ private struct USBTreeDiagram: View {
         let kind: Kind
         let node: USBNode?
         let children: [Item]
+        /// For tunneled PCIe devices: the protocol of the device they sit in.
+        var tunnel: ThunderboltGeneration? = nil
     }
 
     private var root: Item {
-        Item(id: .max, kind: .mac, node: nil, children: snapshot.controllers.enumerated().map { index, controller in
-            Item(id: controller.id, kind: .bus(number: index + 1), node: controller, children: controller.children.map(Self.item))
-        })
+        let ports = snapshot.thunderboltPorts.map { Self.item($0) }
+        let buses = snapshot.controllers.enumerated().map { index, controller in
+            Item(id: controller.id, kind: .bus(number: index + 1), node: controller, children: controller.children.map { Self.item($0) })
+        }
+        return Item(id: .max, kind: .mac, node: nil, children: ports + buses)
     }
 
-    private static func item(_ node: USBNode) -> Item {
-        Item(id: node.id, kind: .node, node: node, children: node.children.map(item))
+    private static func item(_ node: USBNode, tunnel: ThunderboltGeneration? = nil) -> Item {
+        let inner = node.thunderboltGeneration ?? tunnel
+        return Item(id: node.id, kind: .node, node: node, children: node.children.map { item($0, tunnel: inner) }, tunnel: tunnel)
     }
 
     private static func flatten(_ item: Item) -> [Item] {
@@ -151,7 +156,7 @@ private struct USBTreeDiagram: View {
             ForEach(items.filter { $0.node?.speed != nil && $0.node?.kind != .controller }, id: \.id) { item in
                 if let speed = item.node?.speed {
                     SpeedBadge(speed: speed)
-                        .position(x: center(item.id).x - Self.cardSize.width / 2 - Self.columnGap / 2 + 10, y: center(item.id).y)
+                        .position(x: center(item.id).x - Self.cardSize.width / 2 - Self.columnGap / 2 + 4, y: center(item.id).y)
                 }
             }
 
@@ -166,10 +171,10 @@ private struct USBTreeDiagram: View {
         .accessibilityLabel(Text("USB device tree"))
     }
 
-    /// 1.5 pt for USB 1 up to 5 pt for 20 Gbit/s, on a logarithmic scale.
+    /// 1.5 pt for USB 1 up to 5 pt for 120 Gbit/s, on a logarithmic scale.
     private static func lineWidth(_ speed: USBSpeed) -> CGFloat {
         let minimum = 1.5, maximum = 5.0
-        let lowest = log10(Double(USBSpeed.low.bitsPerSecond)), highest = log10(Double(USBSpeed.superSpeedPlusBy2.bitsPerSecond))
+        let lowest = log10(Double(USBSpeed.low.bitsPerSecond)), highest = log10(Double(USBSpeed.usb4Gbps120.bitsPerSecond))
         let fraction = (log10(Double(speed.bitsPerSecond)) - lowest) / (highest - lowest)
         return minimum + (maximum - minimum) * min(max(fraction, 0), 1)
     }
@@ -198,9 +203,9 @@ private struct USBTreeDiagram: View {
         case .node:
             if let node = item.node {
                 NodeCard(
-                    systemImage: node.kind == .hub ? "rectangle.connected.to.line.below" : "cable.connector.horizontal",
-                    title: node.name,
-                    subtitle: node.cardSubtitle,
+                    systemImage: node.systemImage,
+                    title: node.cardTitle,
+                    subtitle: node.cardSubtitle(tunnel: item.tunnel),
                     trailing: node.allocatedWatts.map(Format.watts),
                     emphasis: false
                 )
@@ -275,14 +280,14 @@ private struct SpeedBadge: View {
 }
 
 private struct SpeedLegend: View {
-    private static let entries: [USBSpeed] = [.full, .high, .superSpeed, .superSpeedPlus, .superSpeedPlusBy2]
+    private static let entries: [USBSpeed] = [.full, .high, .superSpeed, .superSpeedPlus, .superSpeedPlusBy2, .usb4Gbps40]
 
     var body: some View {
-        HStack(spacing: 14) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 250), alignment: .leading)], alignment: .leading, spacing: 6) {
             ForEach(Self.entries, id: \.self) { speed in
                 HStack(spacing: 5) {
                     Capsule().fill(speed.color).frame(width: 14, height: 4)
-                    Text(verbatim: "\(speed.name) · \(Format.bitRate(Double(speed.bitsPerSecond)))")
+                    Text(verbatim: speed == .usb4Gbps40 ? "\(speed.name) · 20–120 Gbit/s" : "\(speed.name) · \(Format.bitRate(Double(speed.bitsPerSecond)))")
                 }
             }
         }
@@ -293,21 +298,57 @@ private struct SpeedLegend: View {
 }
 
 extension USBSpeed {
-    /// USB 1 grey, USB 2 blue, USB 3 Gen 1 teal, Gen 2 and faster green.
+    /// The protocol name, or the rate for USB4 / Thunderbolt links.
+    @MainActor
+    var summaryName: String {
+        rawValue >= USBSpeed.usb4Gbps20.rawValue ? Format.bitRate(Double(bitsPerSecond)) : name
+    }
+
+    /// USB 1 grey, USB 2 blue, USB 3 Gen 1 teal, Gen 2 and faster green, USB4 / Thunderbolt purple.
     var color: Color {
         switch self {
         case .low, .full: .gray
         case .high: .blue
         case .superSpeed: .teal
         case .superSpeedPlus, .superSpeedPlusBy2: .green
+        case .usb4Gbps20, .usb4Gbps40, .usb4Gbps80, .usb4Gbps120: .purple
         }
     }
 }
 
 @MainActor
 extension USBNode {
-    /// "Apple Inc. · 05ac:12a8" (and "Hub").
-    var cardSubtitle: String {
+    var systemImage: String {
+        switch kind {
+        case .port: "bolt.horizontal"
+        case .thunderboltDevice: "externaldrive.connected.to.line.below"
+        case .pcieDevice: isNVMe ? "internaldrive" : "memorychip"
+        case .hub: "rectangle.connected.to.line.below"
+        case .controller, .device: "cable.connector.horizontal"
+        }
+    }
+
+    var cardTitle: String {
+        guard let receptacle else { return name }
+        return String(localized: "USB4 Port \(receptacle)")
+    }
+
+    /// "Apple Inc. · 05ac:12a8" (and "Hub"), "ASMedia · USB4", "NVMe over USB4 · disk6".
+    func cardSubtitle(tunnel: ThunderboltGeneration?) -> String {
+        switch kind {
+        case .port:
+            let maximum = maximumSpeed.map { String(localized: "up to \(Format.bitRate(Double($0.bitsPerSecond)))") }
+            let empty = children.isEmpty ? String(localized: "Empty") : nil
+            return [empty, maximum].compactMap { $0 }.joined(separator: " · ")
+        case .thunderboltDevice:
+            return [vendor, thunderboltGeneration?.label].compactMap { $0 }.joined(separator: " · ")
+        case .pcieDevice:
+            let bus = tunnel?.label ?? "USB4 / Thunderbolt"
+            let what = isNVMe ? String(localized: "NVMe over \(bus)") : String(localized: "PCIe over \(bus)")
+            return [what, bsdName].compactMap { $0 }.joined(separator: " · ")
+        case .controller, .hub, .device:
+            break
+        }
         var parts: [String] = []
         if kind == .hub { parts.append(String(localized: "Hub")) }
         if let vendor { parts.append(vendor) }
@@ -330,10 +371,20 @@ extension USBNode {
 
     /// Tooltip: speed, allocation and port limit spelled out.
     var helpText: String {
-        var lines = [name]
+        var lines = [cardTitle]
+        if let pcieGeneration, let pcieLanes { lines.append(String(localized: "PCIe \(pcieGeneration).0 ×\(pcieLanes)")) }
         if let speed { lines.append(String(localized: "Link: \(speed.name) (\(Format.bitRate(Double(speed.bitsPerSecond))))")) }
         if allocatedMilliamps != nil { lines.append(String(localized: "Allocated bus power: \(allocatedPowerText)")) }
         if let limit = portCurrentLimitMilliamps { lines.append(String(localized: "Port limit: \(limit) mA")) }
         return lines.joined(separator: "\n")
+    }
+}
+
+extension ThunderboltGeneration {
+    var label: String {
+        switch self {
+        case .thunderbolt3: "Thunderbolt 3"
+        case .usb4: "USB4"
+        }
     }
 }

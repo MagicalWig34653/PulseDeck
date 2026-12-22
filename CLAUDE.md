@@ -22,6 +22,8 @@ lists what has no reliable public API (L‑1…L‑9) and the product owner's de
 | Core types fallback (`CoreTypeResolver`: device tree, else `hw.perflevel` counts, E-cores first) | ✅ done (v0.7.2) |
 | Virtual Machines section (17 providers, start/stop/restart, resource editing) + Traffic section (L3/L4 flows per destination, offline GeoIP grouping) | ✅ done (v0.8.0) |
 
+| USB4 / Thunderbolt ports and tunneled devices in the USB tree (L‑15); drive temperature + NVMe SMART (L‑16, C shim `CNVMeSMART`; not in the sandbox) | ✅ done, verified on a real Mac |
+
 All SPEC §39 milestones are implemented. Remaining work needs a real Mac (see *Next*).
 
 The product owner approves each milestone explicitly. Ask before starting one unless the request already says so.

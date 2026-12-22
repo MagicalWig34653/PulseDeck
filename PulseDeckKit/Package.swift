@@ -14,11 +14,13 @@ let package = Package(
     ],
     targets: [
         .target(name: "PulseDeckCore"),
+        // C shim for IOKit's NVMe SMART plug-in (a COM-style interface).
+        .target(name: "CNVMeSMART", linkerSettings: [.linkedFramework("IOKit", .when(platforms: [.macOS]))]),
         // Darwin collectors (Mach, sysctl, libproc, IOKit, Metal, SystemConfiguration, CoreWLAN). Sources are compiled on
         // macOS only; all calculations they rely on live in PulseDeckCore.
         .target(
             name: "PulseDeckTelemetry",
-            dependencies: ["PulseDeckCore"],
+            dependencies: ["PulseDeckCore", .target(name: "CNVMeSMART", condition: .when(platforms: [.macOS]))],
             linkerSettings: [
                 .linkedFramework("CoreWLAN", .when(platforms: [.macOS])),
                 .linkedFramework("IOKit", .when(platforms: [.macOS])),

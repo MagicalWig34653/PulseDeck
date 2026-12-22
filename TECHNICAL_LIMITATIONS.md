@@ -291,6 +291,39 @@ Decisions by the product owner are recorded under each item.
   udp`, QUIC (Safari HTTP/3) flows, the userland (Skywalk) providers, behaviour after sleep, and
   CPU cost with thousands of sockets.
 
+## L‑15 · USB4 / Thunderbolt ports and tunneled devices
+
+- **Owner request:** the device tree shows USB4 / Thunderbolt ports with their real link rate and
+  the devices tunneled through them (an NVMe enclosure was missing).
+- **APIs investigated:** there is no public API for the Thunderbolt topology. System Information
+  (`system_profiler SPThunderboltDataType`) is a command line tool, which the app does not poll.
+  The same data is in the `IOService` plane: `IOThunderboltSwitch` services (`Depth`, `Device Model
+  Name`, `Device Vendor Name`, `Thunderbolt Version`), their lane adapters (`Socket ID`,
+  `Current Link Speed`, `Current Link Width`, `Supported Link Speed`, USB4 lane adapter encoding)
+  and `IOPCIDevice` endpoints with `IOPCITunnelled`. All property names are **undocumented**.
+- **Implementation:** `ThunderboltReader` + `ThunderboltTree`. Ports are paired with tunneled PCIe
+  devices through the registry names `acio<n>` / `apciec<n>` (Apple silicon).
+- **Limits:** with several devices chained on one port, tunneled PCIe devices are listed on the
+  port, not under one of them. USB devices tunneled natively over USB4 stay on their Mac bus
+  (only a dock's own USB controller moves under the port). On Intel Macs the names differ and no
+  ports are listed. Checked against System Information with one USB4 NVMe enclosure (ASMedia
+  246x, 40 Gbit/s); Thunderbolt 3/5 devices, docks and chains are covered by unit tests only.
+
+## L‑16 · Drive temperature and SMART values
+
+- **Owner request:** temperature and health of internal and external drives.
+- **APIs investigated:** IOKit's NVMe SMART plug-in (`NVMeSMARTLibExternal.h`, shipped in the
+  public SDK) on services marked `NVMe SMART Capable`; no privileges and no helper tool needed.
+  `smartctl` uses the same interface. ATA SMART (`ATASMARTLib.h`) is not implemented. USB
+  bridges do not expose SMART to macOS at all without a third-party driver.
+- **Implementation:** `CNVMeSMART` (C shim) + `DiskHealth` parser; read every 10 s with the disks.
+  Temperature matched `smartctl -a` 7.5 within 1 °C on the internal Apple SSD and a Samsung 970
+  EVO behind USB4 (2026‑12‑22).
+- **App Sandbox:** tested with a sandboxed, ad-hoc signed probe: opening the SMART user client is
+  refused (`0xe00002be`) for both drives, while the same binary reads them unsandboxed. The App
+  Store edition therefore shows a note instead of values; only the direct download can.
+- **Without access** the Disks page says why in plain words instead of leaving the values empty.
+
 ## L‑9 · Verification environment (process limitation, not a product limitation)
 
 - Milestone 1 was authored in a Linux container without Xcode. The platform-independent core was

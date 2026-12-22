@@ -34,8 +34,11 @@ public struct DiskSnapshot: Hashable, Sendable, Identifiable {
     public var snapshotCount: MetricState<Int>
     /// Space held only by snapshots. No public API reports it (L‑10).
     public var snapshotBytes: MetricState<UInt64>
+    /// The drive's SMART report. `.unsupportedHardware`: the drive or its connection passes none
+    /// to macOS; `.permissionDenied`: macOS refused the read (L‑16).
+    public var health: MetricState<DiskHealth>
 
-    public init(id: String, name: String, connection: DiskConnection, isRemovable: Bool, capacityBytes: MetricState<UInt64>, availableBytes: MetricState<UInt64>, readBytesPerSecond: MetricState<Double>, writeBytesPerSecond: MetricState<Double>, totalBytesRead: MetricState<UInt64>, totalBytesWritten: MetricState<UInt64>, activeTime: MetricState<Double>, bus: String? = nil, mountPoints: [String] = [], snapshotCount: MetricState<Int> = .notSampled, snapshotBytes: MetricState<UInt64> = .unavailable(.noPublicAPI)) {
+    public init(id: String, name: String, connection: DiskConnection, isRemovable: Bool, capacityBytes: MetricState<UInt64>, availableBytes: MetricState<UInt64>, readBytesPerSecond: MetricState<Double>, writeBytesPerSecond: MetricState<Double>, totalBytesRead: MetricState<UInt64>, totalBytesWritten: MetricState<UInt64>, activeTime: MetricState<Double>, bus: String? = nil, mountPoints: [String] = [], snapshotCount: MetricState<Int> = .notSampled, snapshotBytes: MetricState<UInt64> = .unavailable(.noPublicAPI), health: MetricState<DiskHealth> = .notSampled) {
         self.id = id
         self.name = name
         self.connection = connection
@@ -51,5 +54,6 @@ public struct DiskSnapshot: Hashable, Sendable, Identifiable {
         self.mountPoints = mountPoints
         self.snapshotCount = snapshotCount
         self.snapshotBytes = snapshotBytes
+        self.health = health
     }
 }
