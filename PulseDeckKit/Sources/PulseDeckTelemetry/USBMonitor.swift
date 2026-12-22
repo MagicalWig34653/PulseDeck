@@ -3,7 +3,7 @@ import Foundation
 import IOKit
 import PulseDeckCore
 
-/// The USB tree: host controllers (buses) → hubs → devices, from the IORegistry's `IOUSB` plane
+/// The USB and Thunderbolt tree: USB4 / Thunderbolt ports (`ThunderboltReader`, L‑15) and host controllers (buses) → hubs → devices, from the IORegistry's `IOUSB` plane
 /// (the plane `ioreg -p IOUSB` and System Information show). Per device: negotiated link speed
 /// and the bus power the host allocated to it. macOS does not measure per-port power; the
 /// allocation is what the device requested and was granted (TECHNICAL_LIMITATIONS.md L‑12), read
@@ -29,11 +29,22 @@ public actor USBMonitor: TelemetryProvider {
         let root = IORegistryGetRootEntry(kIOMainPortDefault)
         guard root != 0 else { return .unavailable(.transientFailure("no IORegistry root")) }
         defer { IOObjectRelease(root) }
-        let controllers = Self.children(of: root).map { entry in
+        var controllers: [USBNode] = []
+        var tunneled: [(bus: Int, node: USBNode)] = []
+        for entry in Self.children(of: root) {
             defer { IOObjectRelease(entry) }
-            return Self.controllerNode(entry)
+            // A controller below a tunnel's PCIe root (a dock's own xHCI) belongs to that port.
+            if let bus = ThunderboltReader.tunnelBus(of: entry) {
+                tunneled.append((bus, Self.controllerNode(entry)))
+            } else {
+                controllers.append(Self.controllerNode(entry))
+            }
         }
-        return .available(USBSnapshot(controllers: controllers.sorted { ($0.locationID ?? 0, $0.name) < ($1.locationID ?? 0, $1.name) }))
+        let ports = ThunderboltTree.nodes(ports: ThunderboltReader.ports(), devices: ThunderboltReader.tunneledDevices(), controllers: tunneled)
+        return .available(USBSnapshot(
+            controllers: controllers.sorted { ($0.locationID ?? 0, $0.name) < ($1.locationID ?? 0, $1.name) },
+            thunderboltPorts: ports
+        ))
     }
 
     public func invalidateBaselines() {}
@@ -76,9 +87,11 @@ public actor USBMonitor: TelemetryProvider {
             vendorID: number(entry, "idVendor"),
             productID: number(entry, "idProduct"),
             locationID: number(entry, "locationID").map { UInt32(truncatingIfNeeded: $0) },
-            // `USBSpeed` (IOUSBHostFamily, macOS 10.11+) with the older `Device Speed` as
-            // fallback; both use USBDeviceSpeed values.
-            speed: (number(entry, "USBSpeed") ?? number(entry, "Device Speed")).flatMap(USBSpeed.init(rawValue:)),
+            speed: USBSpeed(
+                linkBitsPerSecond: number(entry, "UsbLinkSpeed"),
+                connectionSpeed: number(entry, "USBSpeed"),
+                deviceSpeed: number(entry, "Device Speed")
+            ),
             allocatedMilliamps: allocatedMilliamps(entry),
             portCurrentLimitMilliamps: number(entry, "kUSBWakePortCurrentLimit") ?? number(entry, "kUSBSleepPortCurrentLimit"),
             children: deviceNodes(below: entry)

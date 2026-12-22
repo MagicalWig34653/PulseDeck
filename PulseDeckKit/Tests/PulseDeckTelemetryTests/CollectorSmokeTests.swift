@@ -214,10 +214,19 @@ struct CollectorSmokeTests {
         for controller in usb.controllers {
             print("USB controller:", controller.name, "devices", controller.deviceCount, "fastest", String(describing: controller.fastestSpeed))
         }
+        for port in usb.thunderboltPorts {
+            Self.printTree(port, depth: 0)
+        }
         // The allocation keys are undocumented: log what this machine exposes.
         for line in USBMonitor.diagnosticKeys() {
             print("USB keys:", line)
         }
+    }
+
+    private static func printTree(_ node: USBNode, depth: Int) {
+        print("Thunderbolt:", String(repeating: "  ", count: depth) + "\(node.kind) \(node.receptacle.map { "port \($0)" } ?? node.name)",
+              String(describing: node.speed ?? node.maximumSpeed), node.bsdName ?? "", node.pcieLanes.map { "x\($0)" } ?? "")
+        for child in node.children { printTree(child, depth: depth + 1) }
     }
 
     @Test func thermals() async throws {
