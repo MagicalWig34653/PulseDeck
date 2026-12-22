@@ -66,6 +66,8 @@ public struct SystemHistory: Sendable {
     public private(set) var network: [String: MetricHistory] = [:]
     /// Per disk (BSD name). Series: 0 = read B/s, 1 = written B/s.
     public private(set) var disks: [String: MetricHistory] = [:]
+    /// Per disk (BSD name). Series: 0 = drive temperature (°C). Drives without a reading have none.
+    public private(set) var diskTemperatures: [String: MetricHistory] = [:]
     /// Per GPU (Metal registry ID). Series: 0 = device utilization fraction.
     public private(set) var gpus: [UInt64: MetricHistory] = [:]
     /// Series: 0 = system power in (W), 1 = battery charging power (W), 2 = battery discharging
@@ -133,6 +135,10 @@ public struct SystemHistory: Sendable {
             for disk in disks {
                 Self.append(to: &self.disks, key: disk.id, time: time,
                             values: [disk.readBytesPerSecond.value, disk.writeBytesPerSecond.value])
+                if let health = disk.health.value {
+                    Self.append(to: &diskTemperatures, key: disk.id, time: time,
+                                values: [Double(health.temperatureCelsius)])
+                }
             }
         }
         // GPU and energy are demand-driven: `.notSampled` ticks leave no point (the chart shows
@@ -181,6 +187,9 @@ public struct SystemHistory: Sendable {
         }
         if disks.values.contains(where: isStale) {
             disks = disks.filter { !isStale($0.value) }
+        }
+        if diskTemperatures.values.contains(where: isStale) {
+            diskTemperatures = diskTemperatures.filter { !isStale($0.value) }
         }
         if gpus.values.contains(where: isStale) {
             gpus = gpus.filter { !isStale($0.value) }

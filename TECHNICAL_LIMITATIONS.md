@@ -319,6 +319,9 @@ Decisions by the product owner are recorded under each item.
 - **Implementation:** `CNVMeSMART` (C shim) + `DiskHealth` parser; read every 10 s with the disks.
   Temperature matched `smartctl -a` 7.5 within 1 °C on the internal Apple SSD and a Samsung 970
   EVO behind USB4 (2026‑12‑22).
+- **Temperature limits and history:** warning / critical temperature are the drive's own WCTEMP /
+  CCTEMP (Identify Controller bytes 266–269); a drive that reports 0 shows "Not Available". The
+  temperature chart covers the same 60 s window as the other charts and holds each 10 s reading.
 - **App Sandbox:** tested with a sandboxed, ad-hoc signed probe: opening the SMART user client is
   refused (`0xe00002be`) for both drives, while the same binary reads them unsandboxed. The App
   Store edition therefore shows a note instead of values; only the direct download can.
