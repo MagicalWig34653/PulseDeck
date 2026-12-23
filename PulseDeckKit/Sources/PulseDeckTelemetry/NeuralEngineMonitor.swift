@@ -7,7 +7,7 @@ import PulseDeckCore
 ///
 /// Public IOKit registry calls on the `H11ANEIn` driver (the class name is used by all Apple
 /// silicon generations so far). The properties themselves are undocumented and labelled as such in
-/// the UI (TECHNICAL_LIMITATIONS.md L‑15). No root, no private library, works in the App Sandbox.
+/// the UI (TECHNICAL_LIMITATIONS.md L‑17). No root, no private library, works in the App Sandbox.
 public actor NeuralEngineMonitor: TelemetryProvider {
     private static let driverClass = "H11ANEIn"
 

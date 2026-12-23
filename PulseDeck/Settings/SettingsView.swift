@@ -2,7 +2,8 @@ import PulseDeckCore
 import SwiftUI
 
 /// Preferences (SPEC §32): General (launch at login, window behaviour), Navigation, Sidebar
-/// (which disks and interfaces the Performance list shows) and Menu Bar.
+/// (which disks and interfaces the Performance list shows), Menu Bar and, in the Direct edition,
+/// Updates.
 struct SettingsView: View {
     var body: some View {
         TabView {
@@ -18,6 +19,11 @@ struct SettingsView: View {
             Tab("Menu Bar", systemImage: "menubar.rectangle") {
                 MenuBarSettings()
             }
+#if !APPSTORE
+            Tab("Updates", systemImage: "arrow.down.circle") {
+                UpdateSettings()
+            }
+#endif
         }
         .frame(width: 440)
     }
@@ -30,6 +36,7 @@ private struct GeneralSettings: View {
     @AppStorage(PreferenceKey.resolveTrafficHostNames) private var resolveTrafficHostNames = true
     @AppStorage(PreferenceKey.showMainWindowAtLaunch) private var showMainWindowAtLaunch = true
     @AppStorage(PreferenceKey.keepRunningWhenWindowCloses) private var keepRunningWhenWindowCloses = true
+    @AppStorage(PreferenceKey.hideDockIcon) private var hideDockIcon = false
     @State private var loginItem = LoginItemController()
 
     var body: some View {
@@ -48,7 +55,7 @@ private struct GeneralSettings: View {
                     }
                 }
             } header: {
-                Text("Updates")
+                Text("Refresh")
             } footer: {
                 Text("Charts scroll smoothly only while the window is in front, and never with Reduce Motion. Hold Control to pause updates in the window.")
                     .font(.caption)
@@ -88,14 +95,27 @@ private struct GeneralSettings: View {
             Section {
                 Toggle("Show main window at launch", isOn: $showMainWindowAtLaunch)
                 Toggle("Keep running when window closes", isOn: $keepRunningWhenWindowCloses)
+                Toggle("Hide Dock icon", isOn: $hideDockIcon)
             } footer: {
-                Text("When the window is closed, PulseDeck stays in the menu bar.")
+                Text("When the window is closed, PulseDeck stays in the menu bar. Without the Dock icon it also does not appear in Cmd-Tab and has no menus of its own at the top of the screen; open it from the menu bar.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
-        .onAppear { loginItem.refresh() }
+        .onAppear {
+            loginItem.refresh()
+            NSApp.activate()
+        }
+        .onChange(of: hideDockIcon) {
+            let settingsWindow = NSApp.keyWindow
+            DockIcon.apply(isMainWindowOpen: appState.mainWindowVisibility != .closed)
+            // Changing the activation policy sends the app to the back; keep Settings in front.
+            DispatchQueue.main.async {
+                NSApp.activate()
+                settingsWindow?.makeKeyAndOrderFront(nil)
+            }
+        }
     }
 }
 
@@ -114,6 +134,45 @@ private struct NavigationSettings: View {
         .formStyle(.grouped)
     }
 }
+
+#if !APPSTORE
+private struct UpdateSettings: View {
+    @Environment(SoftwareUpdater.self) private var updater
+
+    private var version: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "—"
+    }
+
+    var body: some View {
+        @Bindable var updater = updater
+        Form {
+            Section {
+                Toggle("Check for updates automatically", isOn: $updater.checksAutomatically)
+                Toggle("Download and install updates automatically", isOn: $updater.installsAutomatically)
+                    .disabled(!updater.checksAutomatically)
+            } footer: {
+                Text("PulseDeck checks at launch and once a day. With automatic installation it restarts by itself as soon as a new version is ready.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Section {
+                LabeledContent("Installed version", value: version)
+                LabeledContent("Last checked") {
+                    if let lastCheck = updater.lastCheck {
+                        Text(lastCheck, format: .dateTime.day().month().year().hour().minute())
+                    } else {
+                        Text("Never")
+                    }
+                }
+                LabeledContent("Look for a new version") {
+                    Button("Check Now") { updater.checkNow() }
+                }
+            }
+        }
+        .formStyle(.grouped)
+    }
+}
+#endif
 
 private struct MenuBarSettings: View {
     @Environment(AppState.self) private var appState

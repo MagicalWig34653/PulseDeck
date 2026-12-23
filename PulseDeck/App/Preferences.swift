@@ -6,6 +6,10 @@ enum PreferenceKey {
     static let navigationPresentation = "navigationPresentation"
     static let showMainWindowAtLaunch = "showMainWindowAtLaunch"
     static let keepRunningWhenWindowCloses = "keepRunningWhenWindowCloses"
+    /// No Dock icon, even while the main window is open.
+    static let hideDockIcon = "hideDockIcon"
+    /// Not shown in Settings: test copies run without a menu bar item (scripts/e2e-update.sh).
+    static let hideMenuBarItemForTests = "hideMenuBarItemForTests"
     static let menuBarMetric = "menuBarMetric"
     static let backgroundRefreshInterval = "backgroundRefreshInterval"
     static let foregroundRefreshInterval = "foregroundRefreshInterval"

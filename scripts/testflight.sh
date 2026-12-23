@@ -10,5 +10,6 @@ rm -rf "$out"
 xcodebuild archive -project PulseDeck.xcodeproj -scheme PulseDeck-AppStore -configuration Release \
   -destination 'generic/platform=macOS' -archivePath "$out/PulseDeck.xcarchive" \
   CURRENT_PROJECT_VERSION="$build" -allowProvisioningUpdates
+scripts/verify-edition.sh "$out/PulseDeck.xcarchive/Products/Applications/PulseDeck.app" store
 xcodebuild -exportArchive -archivePath "$out/PulseDeck.xcarchive" \
   -exportOptionsPlist packaging/appstore/ExportOptions.plist -exportPath "$out/export" -allowProvisioningUpdates

@@ -11,6 +11,7 @@
 		5D0A00000000000000000014 /* PulseDeckTelemetry in Frameworks */ = {isa = PBXBuildFile; productRef = 5D0A00000000000000000015 /* PulseDeckTelemetry */; };
 		5D0A00000000000000000028 /* PulseDeckCore in Frameworks */ = {isa = PBXBuildFile; productRef = 5D0A0000000000000000002A /* PulseDeckCore */; };
 		5D0A00000000000000000029 /* PulseDeckTelemetry in Frameworks */ = {isa = PBXBuildFile; productRef = 5D0A0000000000000000002B /* PulseDeckTelemetry */; };
+		5D0A00000000000000000030 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 5D0A00000000000000000031 /* Sparkle */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -34,6 +35,7 @@
 			files = (
 				5D0A00000000000000000010 /* PulseDeckCore in Frameworks */,
 				5D0A00000000000000000014 /* PulseDeckTelemetry in Frameworks */,
+				5D0A00000000000000000030 /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -89,6 +91,7 @@
 			packageProductDependencies = (
 				5D0A00000000000000000011 /* PulseDeckCore */,
 				5D0A00000000000000000015 /* PulseDeckTelemetry */,
+				5D0A00000000000000000031 /* Sparkle */,
 			);
 			productName = PulseDeck;
 			productReference = 5D0A00000000000000000001 /* PulseDeck.app */;
@@ -147,6 +150,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				5D0A00000000000000000012 /* XCLocalSwiftPackageReference "PulseDeckKit" */,
+				5D0A00000000000000000032 /* XCRemoteSwiftPackageReference "Sparkle" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 5D0A00000000000000000005 /* Products */;
@@ -284,6 +288,7 @@
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "packaging/Direct-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = PulseDeck;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Lino Laske. Licensed under the GNU AGPL v3.0.";
@@ -294,6 +299,8 @@
 				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = de.linolaske.PulseDeck;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SPARKLE_PUBLIC_KEY = "uIDzXb6bhfMn/PDZ0JncaHpgZ6Fyl21edJr2pBsx1c8=";
+				SPARKLE_FEED_URL = "https://github.com/MagicalWig34653/PulseDeck/releases/latest/download/appcast.xml";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
 			};
@@ -310,6 +317,7 @@
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "packaging/Direct-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = PulseDeck;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Lino Laske. Licensed under the GNU AGPL v3.0.";
@@ -320,6 +328,8 @@
 				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = de.linolaske.PulseDeck;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SPARKLE_PUBLIC_KEY = "uIDzXb6bhfMn/PDZ0JncaHpgZ6Fyl21edJr2pBsx1c8=";
+				SPARKLE_FEED_URL = "https://github.com/MagicalWig34653/PulseDeck/releases/latest/download/appcast.xml";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
 			};
@@ -422,7 +432,23 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		5D0A00000000000000000032 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.11.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
+		5D0A00000000000000000031 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5D0A00000000000000000032 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
 		5D0A00000000000000000011 /* PulseDeckCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = PulseDeckCore;

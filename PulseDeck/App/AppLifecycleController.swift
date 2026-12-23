@@ -8,23 +8,21 @@ import PulseDeckTelemetry
 @MainActor
 final class AppLifecycleController: NSObject, NSApplicationDelegate {
     let appState: AppState
+#if !APPSTORE
+    let softwareUpdater = SoftwareUpdater()
+#endif
 
     override init() {
         // All collectors; GPU, energy and processes are sampled only on demand.
         let engine = MonitoringEngine(providers: DarwinTelemetry.makeProviders())
         appState = AppState(engine: engine)
         super.init()
-        appState.onMainWindowOpenChanged = { isOpen in
-            // Dock icon only while the main window is open; menu bar item always.
-            NSApp.setActivationPolicy(isOpen ? .regular : .accessory)
-        }
+        appState.onMainWindowOpenChanged = { DockIcon.apply(isMainWindowOpen: $0) }
     }
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         let showWindow = UserDefaults.standard.object(forKey: PreferenceKey.showMainWindowAtLaunch) as? Bool ?? true
-        if !showWindow {
-            NSApp.setActivationPolicy(.accessory)
-        }
+        DockIcon.apply(isMainWindowOpen: showWindow)
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -32,6 +30,9 @@ final class AppLifecycleController: NSObject, NSApplicationDelegate {
         workspaceCenter.addObserver(self, selector: #selector(systemWillSleep(_:)), name: NSWorkspace.willSleepNotification, object: nil)
         workspaceCenter.addObserver(self, selector: #selector(systemDidWake(_:)), name: NSWorkspace.didWakeNotification, object: nil)
         appState.start()
+#if !APPSTORE
+        softwareUpdater.start()
+#endif
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

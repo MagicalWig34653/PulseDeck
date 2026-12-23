@@ -36,7 +36,7 @@ jobs:
             -configuration Release \
             -destination 'platform=macOS' \
             -derivedDataPath build/DerivedData \
-            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= ENABLE_HARDENED_RUNTIME=NO \
             | tail -n 5
 
       - name: Capture main window
@@ -81,8 +81,6 @@ jobs:
           capture network-dark true -navigationPresentation topBar -initialCategory network
           capture disks-light false -navigationPresentation topBar -initialCategory disks
           capture gpu-dark true -navigationPresentation topBar -initialCategory gpu
-          capture neural-engine-light false -navigationPresentation topBar -initialCategory neuralEngine
-          capture neural-engine-dark true -navigationPresentation topBar -initialCategory neuralEngine
           capture energy-light false -navigationPresentation topBar -initialCategory energy
           capture processes-light false -navigationPresentation topBar -initialSection processes
           capture processes-dark true -navigationPresentation sidebar -initialSection processes

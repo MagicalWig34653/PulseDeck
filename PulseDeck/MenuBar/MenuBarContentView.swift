@@ -43,6 +43,8 @@ struct MenuBarContentView: View {
                 SettingsLink {
                     Text("Settings…")
                 }
+                // Without a Dock icon an already open Settings window would stay behind other apps.
+                .simultaneousGesture(TapGesture().onEnded { NSApp.activate() })
                 Spacer()
                 Button("Quit", action: quit)
                     .keyboardShortcut("q")
@@ -62,8 +64,8 @@ struct MenuBarContentView: View {
     }
 
     private func openMainWindow() {
-        // Show the Dock icon again before activating so the window comes to the front.
-        NSApp.setActivationPolicy(.regular)
+        // Restore the Dock icon (unless hidden) before activating so the window comes to the front.
+        DockIcon.apply(isMainWindowOpen: true)
         openWindow(id: SceneID.mainWindow)
         NSApp.activate()
     }

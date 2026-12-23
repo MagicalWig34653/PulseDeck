@@ -1,9 +1,19 @@
 import SwiftUI
 
 @main
+enum PulseDeckMain {
+    static func main() {
+        // scripts/verify-launch.sh: reaching this line means dyld accepted every embedded library.
+        if CommandLine.arguments.contains("--launch-check") { exit(0) }
+        PulseDeckApp.main()
+    }
+}
+
 struct PulseDeckApp: App {
     @NSApplicationDelegateAdaptor(AppLifecycleController.self) private var lifecycle
     @AppStorage(PreferenceKey.showMainWindowAtLaunch) private var showMainWindowAtLaunch = true
+
+    @AppStorage(PreferenceKey.hideMenuBarItemForTests) private var hideMenuBarItemForTests = false
 
     var body: some Scene {
         Window("PulseDeck", id: SceneID.mainWindow) {
@@ -13,7 +23,7 @@ struct PulseDeckApp: App {
         .defaultSize(width: 980, height: 640)
         .defaultLaunchBehavior(showMainWindowAtLaunch ? .presented : .suppressed)
 
-        MenuBarExtra {
+        MenuBarExtra(isInserted: Binding(get: { !hideMenuBarItemForTests }, set: { _ in })) {
             MenuBarContentView()
                 .environment(lifecycle.appState)
         } label: {
@@ -25,6 +35,9 @@ struct PulseDeckApp: App {
         Settings {
             SettingsView()
                 .environment(lifecycle.appState)
+#if !APPSTORE
+                .environment(lifecycle.softwareUpdater)
+#endif
         }
     }
 }

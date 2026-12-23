@@ -22,6 +22,8 @@ lists what has no reliable public API (L‑1…L‑9) and the product owner's de
 | Core types fallback (`CoreTypeResolver`: device tree, else `hw.perflevel` counts, E-cores first) | ✅ done (v0.7.2) |
 | Virtual Machines section (17 providers, start/stop/restart, resource editing) + Traffic section (L3/L4 flows per destination, offline GeoIP grouping) | ✅ done (v0.8.0) |
 
+| USB4 / Thunderbolt ports and tunneled devices in the USB tree (L‑15); drive temperature + NVMe SMART (L‑16, C shim `CNVMeSMART`; not in the sandbox) | ✅ done, verified on a real Mac |
+
 All SPEC §39 milestones are implemented. Remaining work needs a real Mac (see *Next*).
 
 The product owner approves each milestone explicitly. Ask before starting one unless the request already says so.
@@ -121,7 +123,7 @@ The product owner approves each milestone explicitly. Ask before starting one un
 
 ### Neural Engine (branch `brain/pulsedeck-npu`)
 - `NeuralEngineMonitor` (IORegistry `H11ANEIn` power state, public IOKit, sandbox-safe) → `NeuralEngineSnapshot`, `SystemHistory.neuralEngine`,
-  `ResourceCategory.neuralEngine` page. Active/idle only, no utilization or watts: see L‑15. Demand-driven with the Performance section.
+  `ResourceCategory.neuralEngine` page. Active/idle only, no utilization or watts: see L‑17. Demand-driven with the Performance section.
 
 ### Next
 - Actions were blocked for a day by the account's spending limit ("recent account payments have
@@ -131,7 +133,8 @@ The product owner approves each milestone explicitly. Ask before starting one un
   build in /Applications (ad-hoc builds may be refused by `SMAppService`), VoiceOver pass by ear.
 
 ## Distribution
-Two editions, local release scripts, credentials and sandbox limits: [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md).
+Two editions, local release scripts, self-update (Sparkle, Direct only), credentials and sandbox limits:
+[`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md). Decisions: [`docs/entscheidungen.md`](docs/entscheidungen.md).
 Owner decision: GitHub must not build official releases; the assistant uploads the notarized DMG itself.
 
 ## Repository map
@@ -157,6 +160,9 @@ appends to `SystemHistory`) → SwiftUI. All maths belongs in `PulseDeckCore`, w
 Keep Darwin readers thin.
 
 ## How to build and verify
+
+**On a Mac, never `open` a locally built app directly:** `scripts/verify-launch.sh <app> --open` checks
+the signature first, so a broken build does not raise a crash dialog on the owner's screen.
 
 **Cloud sessions run on Linux without Xcode.** Only `PulseDeckCore` can be compiled locally:
 ```sh

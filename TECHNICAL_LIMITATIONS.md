@@ -291,7 +291,40 @@ Decisions by the product owner are recorded under each item.
   udp`, QUIC (Safari HTTP/3) flows, the userland (Skywalk) providers, behaviour after sleep, and
   CPU cost with thousands of sockets.
 
-## L‑15 · Neural Engine (ANE / NPU) activity and power
+## L‑15 · USB4 / Thunderbolt ports and tunneled devices
+
+- **Owner request:** the device tree shows USB4 / Thunderbolt ports with their real link rate and
+  the devices tunneled through them (an NVMe enclosure was missing).
+- **APIs investigated:** there is no public API for the Thunderbolt topology. System Information
+  (`system_profiler SPThunderboltDataType`) is a command line tool, which the app does not poll.
+  The same data is in the `IOService` plane: `IOThunderboltSwitch` services (`Depth`, `Device Model
+  Name`, `Device Vendor Name`, `Thunderbolt Version`), their lane adapters (`Socket ID`,
+  `Current Link Speed`, `Current Link Width`, `Supported Link Speed`, USB4 lane adapter encoding)
+  and `IOPCIDevice` endpoints with `IOPCITunnelled`. All property names are **undocumented**.
+- **Implementation:** `ThunderboltReader` + `ThunderboltTree`. Ports are paired with tunneled PCIe
+  devices through the registry names `acio<n>` / `apciec<n>` (Apple silicon).
+- **Limits:** with several devices chained on one port, tunneled PCIe devices are listed on the
+  port, not under one of them. USB devices tunneled natively over USB4 stay on their Mac bus
+  (only a dock's own USB controller moves under the port). On Intel Macs the names differ and no
+  ports are listed. Checked against System Information with one USB4 NVMe enclosure (ASMedia
+  246x, 40 Gbit/s); Thunderbolt 3/5 devices, docks and chains are covered by unit tests only.
+
+## L‑16 · Drive temperature and SMART values
+
+- **Owner request:** temperature and health of internal and external drives.
+- **APIs investigated:** IOKit's NVMe SMART plug-in (`NVMeSMARTLibExternal.h`, shipped in the
+  public SDK) on services marked `NVMe SMART Capable`; no privileges and no helper tool needed.
+  `smartctl` uses the same interface. ATA SMART (`ATASMARTLib.h`) is not implemented. USB
+  bridges do not expose SMART to macOS at all without a third-party driver.
+- **Implementation:** `CNVMeSMART` (C shim) + `DiskHealth` parser; read every 10 s with the disks.
+  Temperature matched `smartctl -a` 7.5 within 1 °C on the internal Apple SSD and a Samsung 970
+  EVO behind USB4 (2026‑12‑22).
+- **App Sandbox:** tested with a sandboxed, ad-hoc signed probe: opening the SMART user client is
+  refused (`0xe00002be`) for both drives, while the same binary reads them unsandboxed. The App
+  Store edition therefore shows a note instead of values; only the direct download can.
+- **Without access** the Disks page says why in plain words instead of leaving the values empty.
+
+## L‑17 · Neural Engine (ANE / NPU) activity and power
 
 - **Owner request (card 5AE364A4):** show the Neural Engine in the Performance list like CPU and GPU.
 - **Investigated on an M4 Pro (macOS 27), without root, under a Core ML load (system audio models, `computeUnits = .cpuAndNeuralEngine`):**
@@ -300,8 +333,8 @@ Decisions by the product owner are recorded under each item.
   - `powermetrics` — root only (SPEC forbids it). `proc_pid_rusage`/`task_vm_info` have only Neural Engine *memory* footprints, no activity.
   - Core ML (`MLModel.availableComputeDevices`) — public, lists the device and core count only.
 - **Decision (built):** the public IORegistry route. The page shows **Active/Idle**, a 60 s chart (100 % = powered, 0 % = off), "Active, last 60 s" as a share of measurements, and the core count, with a visible note that this is no load figure and an undocumented source. Intel Macs and VMs have no driver: the page says "Not Available" in plain words, never a fabricated idle. Sampling is one read per tick, only while the Performance section is visible; at long refresh intervals (5 s) short bursts can be missed.
-- **Not built, needs owner approval:** Neural Engine **power in watts** via the private IOReport channel (Direct edition only; the App Store edition must not ship private-library access). Question is open with the product owner.
-- **Verified:** `NeuralEngineTests` (parsing, history, demand), smoke test and an end-to-end test that runs a Core ML model on the Neural Engine and expects `isActive`; screenshots `docs/images/neural-engine-*.png` (idle ≈ 0 %, load = active, then back to idle).
+- **Not built:** Neural Engine **power in watts**. It is only available through the private IOReport channel, so it has no App Store route.
+- **Verified:** `NeuralEngineTests` (parsing, history, demand), smoke test and an end-to-end test that runs a Core ML model on the Neural Engine and expects `isActive`.
 
 ## L‑9 · Verification environment (process limitation, not a product limitation)
 

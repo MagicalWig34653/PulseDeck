@@ -214,7 +214,7 @@ extension BatterySnapshot {
 }
 
 extension USBSnapshot {
-    var deviceCount: Int { controllers.reduce(0) { $0 + $1.deviceCount } }
+    var deviceCount: Int { (thunderboltPorts + controllers).reduce(0) { $0 + $1.deviceCount } }
 
     /// "3 devices" / "No devices".
     var devicesDescription: String { Self.devicesDescription(count: deviceCount) }

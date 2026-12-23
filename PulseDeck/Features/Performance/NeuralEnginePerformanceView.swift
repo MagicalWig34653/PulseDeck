@@ -2,7 +2,7 @@ import PulseDeckCore
 import SwiftUI
 
 /// Neural Engine page: whether the Neural Engine is powered, and for which share of the last
-/// minute. macOS has no public utilization or power figure for it (TECHNICAL_LIMITATIONS.md L‑15).
+/// minute. macOS has no public utilization or power figure for it (TECHNICAL_LIMITATIONS.md L‑17).
 struct NeuralEnginePerformanceView: View {
     @Environment(AppState.self) private var appState
 
