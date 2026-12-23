@@ -1,7 +1,7 @@
 /// State of the Apple Neural Engine as published by its driver in the IORegistry.
 ///
 /// macOS reports no compute utilization for the Neural Engine, only whether the driver keeps it
-/// powered. It stays powered for about a second after the last work (L‑17).
+/// powered. It stays powered for a few seconds (1–6 s measured) after the last work (L‑17).
 public struct NeuralEngineSnapshot: Hashable, Sendable {
     public var isActive: Bool
     public var coreCount: Int?
