@@ -1,28 +1,32 @@
 name: CI
 
-# Runs once per pull-request update (not also for the branch push) and on main (keeps the README
-# badge current), never for documentation or screenshot-only changes. Run it manually
+# Runs on every branch push; pull_request only for forks, so a branch never runs twice. Never for
+# documentation or screenshot-only changes. Unsigned and without secrets. Run it manually
 # (workflow_dispatch) when needed.
+permissions:
+  contents: read
+
 on:
   pull_request:
     paths-ignore:
       - '**.md'
       - 'docs/**'
   push:
-    branches: [main]
+    branches: ['**']
     paths-ignore:
       - '**.md'
       - 'docs/**'
   workflow_dispatch:
 
-# A newer push to the same PR supersedes the running check.
+# A newer push to the same branch supersedes the running check.
 concurrency:
-  group: ci-${{ github.head_ref || github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
   build-and-test:
     name: Build app and run tests (macOS 26)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: macos-26
     timeout-minutes: 30
     steps:
