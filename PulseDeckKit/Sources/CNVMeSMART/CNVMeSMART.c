@@ -4,8 +4,9 @@
 #include <IOKit/storage/nvme/NVMeSMARTLibExternal.h>
 
 _Static_assert(sizeof(NVMeSMARTData) == PD_NVME_SMART_LOG_SIZE, "SMART log page size");
+_Static_assert(sizeof(NVMeIdentifyControllerStruct) == PD_NVME_IDENTIFY_SIZE, "Identify data size");
 
-IOReturn pd_nvme_smart_read(io_service_t service, uint8_t *log) {
+IOReturn pd_nvme_smart_read(io_service_t service, uint8_t *log, uint8_t *identify) {
     IOCFPlugInInterface **plugin = NULL;
     SInt32 score = 0;
     IOReturn result = IOCreatePlugInInterfaceForService(service, kIONVMeSMARTUserClientTypeID,
@@ -18,6 +19,8 @@ IOReturn pd_nvme_smart_read(io_service_t service, uint8_t *log) {
                                               (LPVOID *)&smart);
     if (query == S_OK && smart != NULL) {
         result = (*smart)->SMARTReadData(smart, (NVMeSMARTData *)log);
+        // Only the temperature limits come from here; a refusal leaves the zeros ("not reported").
+        (*smart)->GetIdentifyData(smart, identify, 0);
         (*smart)->Release(smart);
     } else {
         result = kIOReturnUnsupported;

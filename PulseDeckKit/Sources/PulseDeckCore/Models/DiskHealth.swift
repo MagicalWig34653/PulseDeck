@@ -10,6 +10,9 @@ public struct DiskHealth: Hashable, Sendable {
     }
 
     public var temperatureCelsius: Int
+    /// The drive's own limits (Identify Controller WCTEMP / CCTEMP); `nil` if it names none.
+    public var warningTemperatureCelsius: Int?
+    public var criticalTemperatureCelsius: Int?
     public var status: Status
     /// Share of the rated write endurance used, in percent; may exceed 100.
     public var percentageUsed: Int
@@ -27,7 +30,7 @@ public struct DiskHealth: Hashable, Sendable {
     /// One "data unit" is 1000 blocks of 512 bytes.
     private static let dataUnitBytes: UInt64 = 512_000
 
-    public init?(nvmeLog log: [UInt8]) {
+    public init?(nvmeLog log: [UInt8], identifyController identify: [UInt8]? = nil) {
         guard log.count >= Self.logSize else { return nil }
         // The counters are 128-bit little endian; 64 bits are plenty for any real drive.
         func integer(at offset: Int, bytes: Int = 8) -> UInt64 {
@@ -40,6 +43,14 @@ public struct DiskHealth: Hashable, Sendable {
         let kelvin = Int(integer(at: 1, bytes: 2))
         guard kelvin > 0 else { return nil }
         temperatureCelsius = kelvin - Self.kelvinOffset
+        func limit(at offset: Int) -> Int? {
+            guard let identify, identify.count > offset + 1 else { return nil }
+            let kelvin = Int(identify[offset]) | Int(identify[offset + 1]) << 8
+            // 0 means "not reported"; anything at or below freezing is no usable limit either.
+            return kelvin > Self.kelvinOffset ? kelvin - Self.kelvinOffset : nil
+        }
+        warningTemperatureCelsius = limit(at: 266)
+        criticalTemperatureCelsius = limit(at: 268)
         availableSparePercent = Int(log[3])
         percentageUsed = Int(log[5])
         status = log[0] != 0 || log[3] < log[4] ? .warning : percentageUsed >= 100 ? .wornOut : .good
