@@ -117,7 +117,7 @@ private struct LogicBoardView: View {
                     .position(x: size.width * 0.42, y: size.height * 0.36)
                 Text("SoC")
                     .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.readableSecondary)
                     .position(x: size.width * 0.42, y: size.height * 0.14)
 
                 ForEach(Self.blocks(hasCoreTypes: hasCoreTypes)) { block in
@@ -205,7 +205,7 @@ private struct ComponentTile: View {
                 .font((isCompact ? Font.callout : Font.title3).weight(.semibold))
                 .monospacedDigit()
         }
-        .foregroundStyle(reading == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(Color.primary))
+        .foregroundStyle(reading == nil ? AnyShapeStyle(.readableSecondary) : AnyShapeStyle(Color.primary))
         .padding(4)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(fill, in: .rect(cornerRadius: 7))
@@ -254,11 +254,11 @@ private struct BatteryTile: View {
         HStack(spacing: 14) {
             Image(systemName: battery == nil ? "battery.0percent" : "battery.75percent")
                 .font(.title2)
-                .foregroundStyle(battery == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(Color.green))
+                .foregroundStyle(battery == nil ? AnyShapeStyle(.readableSecondary) : AnyShapeStyle(Color.green))
             VStack(alignment: .leading, spacing: 2) {
                 Text("Battery")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.readableSecondary)
                 Text(verbatim: battery == nil ? String(localized: "No battery") : healthText(health))
                     .font(.callout.weight(.semibold))
                     .lineLimit(1)

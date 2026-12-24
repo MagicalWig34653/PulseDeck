@@ -77,7 +77,10 @@ struct VirtualMachinesView: View {
                     ContentUnavailableView {
                         Label("Virtual Machine Not Found", systemImage: AppSection.machines.systemImage)
                     } description: {
-                        Text("The virtual machine is no longer listed.")
+                        Group {
+                            Text("The virtual machine is no longer listed.")
+                        }
+                        .foregroundStyle(.readableSecondary)
                     } actions: {
                         Button("Close") { editingID = nil }
                     }
@@ -101,8 +104,11 @@ struct VirtualMachinesView: View {
             ContentUnavailableView {
                 Label("Virtual Machines", systemImage: AppSection.machines.systemImage)
             } description: {
-                Text("Not Available")
-                Text(reason.explanation)
+                Group {
+                    Text("Not Available")
+                    Text(reason.explanation)
+                }
+                .foregroundStyle(.readableSecondary)
             }
         case .available(let snapshot)?:
             if snapshot.machines.isEmpty {
@@ -129,7 +135,10 @@ struct VirtualMachinesView: View {
                         ContentUnavailableView {
                             Label("No Matching Virtual Machines", systemImage: "magnifyingglass")
                         } description: {
-                            Text("Change the search or choose another program.")
+                            Group {
+                                Text("Change the search or choose another program.")
+                            }
+                            .foregroundStyle(.readableSecondary)
                         }
                     }
                 }
@@ -266,7 +275,7 @@ struct VirtualMachinesView: View {
             .help(Text("They show what the processes that run each virtual machine use on this Mac. What happens inside the guest is not readable without an agent in the guest."))
         }
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(.readableSecondary)
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
     }
@@ -379,8 +388,11 @@ private struct NoVMSoftwareView: View {
         ContentUnavailableView {
             Label("No Virtual Machine Software", systemImage: AppSection.machines.systemImage)
         } description: {
-            Text("PulseDeck looks for \(programs). None of them was found on this Mac.")
-            Text("Install one and create a virtual machine; it appears here with its live resource use.")
+            Group {
+                Text("PulseDeck looks for \(programs). None of them was found on this Mac.")
+                Text("Install one and create a virtual machine; it appears here with its live resource use.")
+            }
+            .foregroundStyle(.readableSecondary)
         }
     }
 }
@@ -393,15 +405,18 @@ private struct NoVirtualMachinesView: View {
         ContentUnavailableView {
             Label("No Virtual Machines", systemImage: AppSection.machines.systemImage)
         } description: {
-            Text("The installed programs do not have a virtual machine yet.")
-            ForEach(providers) { provider in
-                let hint = VMProviderID(rawValue: provider.id)?.creationHint
-                Text(verbatim: [provider.name, hint].compactMap { $0 }.joined(separator: ": "))
-                if let note = provider.note {
-                    Text(verbatim: note)
-                        .font(.caption)
+            Group {
+                Text("The installed programs do not have a virtual machine yet.")
+                ForEach(providers) { provider in
+                    let hint = VMProviderID(rawValue: provider.id)?.creationHint
+                    Text(verbatim: [provider.name, hint].compactMap { $0 }.joined(separator: ": "))
+                    if let note = provider.note {
+                        Text(verbatim: note)
+                            .font(.caption)
+                    }
                 }
             }
+            .foregroundStyle(.readableSecondary)
         }
     }
 }

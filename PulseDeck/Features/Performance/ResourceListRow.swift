@@ -12,12 +12,16 @@ struct PerformanceItemRow: View {
         HStack(spacing: 8) {
             Label {
                 VStack(alignment: .leading, spacing: 2) {
+                    // Device names wrap instead of losing their middle in a narrow sidebar.
                     Text(verbatim: title)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                    MetricStateText(state: preview)
-                        .font(.caption)
-                        .lineLimit(1)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                    ViewThatFits(in: .horizontal) {
+                        MetricStateText(state: preview)
+                        MetricStateText(state: shortPreview)
+                    }
+                    .font(.caption)
+                    .lineLimit(1)
                 }
             } icon: {
                 Image(systemName: systemImage)
@@ -67,6 +71,16 @@ struct PerformanceItemRow: View {
         case .disk: disk?.connection.systemImage ?? ResourceCategory.disks.systemImage
         case .networkInterface: interface?.kind.systemImage ?? ResourceCategory.network.systemImage
         }
+    }
+
+    /// The preview without the device identifier, for a sidebar too narrow for both.
+    private var shortPreview: MetricState<String>? {
+        let prefix: String
+        switch item {
+        case .category: return preview
+        case .disk(let id), .networkInterface(let id): prefix = "\(id) · "
+        }
+        return preview?.map { $0.hasPrefix(prefix) ? String($0.dropFirst(prefix.count)) : $0 }
     }
 
     /// "disk0 · R 1.2 MB/s · W 0 kB/s", "en0 · ↓ 12 kB/s ↑ 3 kB/s".

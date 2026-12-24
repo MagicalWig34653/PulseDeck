@@ -84,7 +84,7 @@ struct MemoryPerformanceView: View {
                     } else {
                         Text("Shows which apps and processes use the most memory. Turning it on samples all processes while this page is open.")
                             .font(.callout)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.readableSecondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(8)
                     }
@@ -200,7 +200,7 @@ private struct ProcessMemoryPie: View {
                                 .monospacedDigit()
                             Text(verbatim: Format.percent(Double(slice.bytes) / Double(max(breakdown.totalBytes, 1))))
                                 .monospacedDigit()
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.readableSecondary)
                                 .frame(minWidth: 40, alignment: .trailing)
                         }
                         .font(.callout)
@@ -211,7 +211,7 @@ private struct ProcessMemoryPie: View {
             if breakdown.excludedProcessCount > 0 {
                 Text("\(breakdown.excludedProcessCount) processes of other users are not included: macOS does not report their memory.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.readableSecondary)
             }
         }
         .accessibilityElement(children: .ignore)
@@ -258,7 +258,7 @@ private struct MemoryCompositionBar: View {
                 }
             }
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.readableSecondary)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Memory composition"))

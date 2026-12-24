@@ -16,15 +16,6 @@ extension UnavailableReason {
         case .notApplicable: "Does not apply to this device or its current state."
         }
     }
-
-    /// Whether the missing value is only temporary (the UI shows a dash rather than
-    /// "Not Available").
-    var isTransient: Bool {
-        switch self {
-        case .awaitingBaseline, .invalidDelta, .transientFailure: true
-        default: false
-        }
-    }
 }
 
 // MARK: - Formatting shortcuts
@@ -275,7 +266,10 @@ extension SystemSnapshot {
         case .energy:
             // Only battery state is shown; no wattage that could be read as system power.
             energy.flatMap { energy in
-                energy.battery.map { battery in String(localized: "Battery \(Format.percent(battery.charge)) · \(battery.stateLabel)") }
+                if energy.battery.unavailableReason == .unsupportedHardware {
+                    return .available(String(localized: "No battery"))
+                }
+                return energy.battery.map { battery in String(localized: "Battery \(Format.percent(battery.charge)) · \(battery.stateLabel)") }
             }
         case .thermals:
             thermals.map(\.summary)
@@ -343,23 +337,37 @@ struct MetricStateText: View {
                 .monospacedDigit()
         case .unavailable(let reason)? where !reason.isTransient && !isCompact:
             Text("Not Available")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.readableSecondary)
                 .help(Text(reason.explanation))
         case .unavailable?  where isCompact:
             // No per-cell tooltip: in a table of hundreds of rows each `.help` re-registers a
             // tooltip on every refresh (M10). VoiceOver still hears "Not Available".
             Text(verbatim: AppState.placeholder)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.readableSecondary)
                 .accessibilityLabel(Text("Not Available"))
         case .unavailable(let reason)?:
             Text(verbatim: AppState.placeholder)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.readableSecondary)
                 .help(Text(reason.explanation))
                 .accessibilityLabel(Text("Not Available"))
         case .notSampled?, nil:
             Text(verbatim: AppState.placeholder)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.readableSecondary)
                 .accessibilityLabel(Text("Not Available"))
+        }
+    }
+}
+
+/// Why a value is lastingly missing, written out below it. A tooltip alone hides the reason.
+struct UnavailableReasonText: View {
+    let state: MetricState<String>?
+
+    var body: some View {
+        if case .unavailable(let reason)? = state, !reason.isTransient {
+            Text(reason.explanation)
+                .font(.caption)
+                .foregroundStyle(.readableSecondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -374,12 +382,13 @@ struct StatisticView: View {
         VStack(alignment: .leading, spacing: 3) {
             Text(label)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.readableSecondary)
             MetricStateText(state: value)
                 .font(.title3)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .textSelection(.enabled)
+            UnavailableReasonText(state: value)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .help(help.map { Text($0) } ?? Text(verbatim: ""))
@@ -425,7 +434,7 @@ struct DetailHeader: View {
                 if let subtitle {
                     Text(verbatim: subtitle)
                         .font(.callout)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.readableSecondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                         .textSelection(.enabled)
@@ -433,9 +442,13 @@ struct DetailHeader: View {
             }
             Spacer(minLength: 12)
             if let value {
-                MetricStateText(state: value)
-                    .font(.system(.title, design: .rounded).weight(.medium))
-                    .lineLimit(1)
+                VStack(alignment: .trailing, spacing: 3) {
+                    MetricStateText(state: value)
+                        .font(.system(.title, design: .rounded).weight(.medium))
+                        .lineLimit(1)
+                    UnavailableReasonText(state: value)
+                        .multilineTextAlignment(.trailing)
+                }
             }
         }
         .accessibilityElement(children: .combine)
@@ -479,8 +492,11 @@ struct CategoryUnavailableView: View {
                 Image(systemName: category.systemImage)
             }
         } description: {
-            Text("Not Available")
-            Text(reason.explanation)
+            Group {
+                Text("Not Available")
+                Text(reason.explanation)
+            }
+            .foregroundStyle(.readableSecondary)
         }
     }
 }

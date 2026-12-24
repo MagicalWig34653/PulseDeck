@@ -20,8 +20,11 @@ struct EnergyPerformanceView: View {
             ContentUnavailableView {
                 Label("Energy", systemImage: ResourceCategory.energy.systemImage)
             } description: {
-                Text("Not Available")
-                Text(reason.explanation)
+                Group {
+                    Text("Not Available")
+                    Text(reason.explanation)
+                }
+                .foregroundStyle(.readableSecondary)
             }
         } else {
             ScrollView {
@@ -31,7 +34,8 @@ struct EnergyPerformanceView: View {
                     DetailHeader(
                         title: battery != nil ? String(localized: "Internal Battery") : String(localized: "Energy"),
                         subtitle: battery.map(Self.subtitle),
-                        value: energy.map { energy in energy.battery.map { Format.percent($0.charge) } }
+                        // Without a battery the note below says so; a second "Not Available" adds nothing.
+                        value: energy.flatMap { $0.battery.unavailableReason == .unsupportedHardware ? nil : $0.battery.map { Format.percent($0.charge) } }
                     )
 
                     if let energy, Self.hasPowerSource(energy) {
@@ -82,7 +86,7 @@ struct EnergyPerformanceView: View {
                     } else if energy?.battery.unavailableReason == .unsupportedHardware {
                         GroupBox {
                             Label("This Mac has no battery.", systemImage: "battery.0percent")
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.readableSecondary)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(8)
                         }

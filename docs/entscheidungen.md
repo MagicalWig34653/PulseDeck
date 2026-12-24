@@ -35,3 +35,13 @@ mit Begründung in [`TECHNICAL_LIMITATIONS.md`](../TECHNICAL_LIMITATIONS.md).
 | Testkopien: einzeln, per LaunchServices gestartet (`open`), ohne Dock- und Menüleisten-Symbol (`hideDockIcon`, `hideMenuBarItemForTests`), danach beendet und gelöscht. | Direkt aus der Agenten-Sitzung gestartete Kopien blieben als tote Symbole im Dock. |
 | Testläufe auf dem Mac nehmen nie den Fokus (`open -g`); Prüfungen, die nur mit sichtbaren Fenstern gehen, bleiben offen statt zu laufen. | Lino 22.12.: Testfenster stahlen den Maus-Fokus beim Arbeiten. |
 | 23.12.: Volle Tests und Builds laufen auf GitHubs Macs bei jedem Branch-Push (pull_request nur für Forks), ohne Signierung und ohne Geheimnisse; je Branch bricht ein neuerer Push den alten Lauf ab. GitHub lässt je Konto höchstens 5 Mac-Jobs zugleich laufen. Am Mac nur noch die betroffenen Tests. Ersetzt „`ci.yml` nur bei pull_request und main“. | Lino 23.12., Karte 0395B3C8. |
+
+## 24.12.2026 – HIG-Behebung (Karte 3C8316E3)
+
+| Entscheidung | Grund |
+|---|---|
+| „Quit Process“ liegt auf ⌥⌘⌫ statt ⌥⌘Q. | ⌥⌘Q gehört macOS („Quit and Keep Windows“); ⌘⌫ löscht im Suchfeld Text. |
+| Die sechs Bereiche stehen zusätzlich im Menü „View“ mit ⌘1–⌘6; die Werkzeugleiste bleibt bei Zeichen und bekommt Tooltips. | Keine Umgestaltung ohne Linos Bild-Freigabe. |
+| Nebentexte nutzen eine eigene, dunklere Farbe (`TextPalette.secondary`) statt der Systemfarbe; auf der Auswahl bleibt die Systemfarbe. | Die Systemfarbe erreicht im Hellen nur etwa 3,9 : 1 (Soll 4,5 : 1). |
+| USB: Gen 2×2 (20 Gbit/s) ist gestrichelt, Gen 2 durchgezogen. | Gleiches Grün war nicht unterscheidbar. |
+| Bilder der Behebung kommen aus einem Aufnahme-Zweig (`brain/hig-fix-pulsedeck-shots`), der nicht nach `main` geht. | Wie bei der Prüfung: Mac schonen, keine privaten Daten. |

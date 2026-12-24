@@ -222,7 +222,7 @@ private struct LogicalProcessorGrid: View {
     var body: some View {
         if history.seriesCount == 0 {
             Text(verbatim: AppState.placeholder)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.readableSecondary)
                 .frame(maxWidth: .infinity, minHeight: 120)
         } else {
             VStack(alignment: .leading, spacing: 10) {
@@ -248,7 +248,7 @@ private struct LogicalProcessorGrid: View {
             }
         }
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(.readableSecondary)
     }
 
     private func cell(core: Int, type: CoreType?) -> some View {
@@ -263,7 +263,7 @@ private struct LogicalProcessorGrid: View {
                     .monospacedDigit()
             }
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.readableSecondary)
             TimeSeriesChart(
                 history: history,
                 series: [ChartSeries(label: "CPU \(core)", color: type?.color ?? .blue, value: { $0.values[core] })],

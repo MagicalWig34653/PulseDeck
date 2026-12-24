@@ -39,6 +39,11 @@ struct MainWindowView: View {
         .onChange(of: section, initial: true) {
             appState.visibleSection = section
         }
+        .onChange(of: appState.requestedSection, initial: true) {
+            guard let requested = appState.requestedSection else { return }
+            section = requested
+            appState.requestedSection = nil
+        }
         .onChange(of: appState.requestedItem, initial: true) {
             guard let requested = appState.requestedItem else { return }
             section = .performance
@@ -107,6 +112,8 @@ private struct TopBarNavigation: View {
                         } icon: {
                             Image(systemName: section.systemImage)
                         }
+                        // The segments show symbols only; the tooltip names them.
+                        .help(Text(section.title))
                         .tag(section)
                     }
                 }
@@ -174,6 +181,7 @@ private struct SidebarNavigation: View {
                     }
                 } header: {
                     Text(AppSection.performance.title)
+                        .foregroundStyle(.readableSecondary)
                 }
                 Section {
                     Label {

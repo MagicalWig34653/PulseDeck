@@ -1,3 +1,4 @@
+import PulseDeckCore
 import SwiftUI
 
 @main
@@ -20,6 +21,7 @@ struct PulseDeckApp: App {
             MainWindowView()
                 .environment(lifecycle.appState)
         }
+        .commands { SectionCommands(appState: lifecycle.appState) }
         .defaultSize(width: 980, height: 640)
         .defaultLaunchBehavior(showMainWindowAtLaunch ? .presented : .suppressed)
 
@@ -38,6 +40,27 @@ struct PulseDeckApp: App {
 #if !APPSTORE
                 .environment(lifecycle.softwareUpdater)
 #endif
+        }
+    }
+}
+
+/// View menu: every section with ⌘1 … ⌘6. Opens the main window when it is closed.
+private struct SectionCommands: Commands {
+    let appState: AppState
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some Commands {
+        CommandGroup(before: .toolbar) {
+            ForEach(Array(zip(AppSection.allCases, AppShortcut.sections)), id: \.0) { section, shortcut in
+                Button {
+                    appState.requestedSection = section
+                    openWindow(id: SceneID.mainWindow)
+                } label: {
+                    Text(section.title)
+                }
+                .keyboardShortcut(shortcut.swiftUI)
+            }
+            Divider()
         }
     }
 }

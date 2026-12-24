@@ -25,7 +25,10 @@ struct DiskPerformanceView: View {
             ContentUnavailableView {
                 Label(diskID, systemImage: ResourceCategory.disks.systemImage)
             } description: {
-                Text("This disk is no longer connected.")
+                Group {
+                    Text("This disk is no longer connected.")
+                }
+                .foregroundStyle(.readableSecondary)
             }
         } else {
             ScrollView {

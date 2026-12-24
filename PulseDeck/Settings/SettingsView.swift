@@ -59,7 +59,8 @@ private struct GeneralSettings: View {
             } footer: {
                 Text("Charts scroll smoothly only while the window is in front, and never with Reduce Motion. Hold Control to pause updates in the window.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.readableSecondary)
+                    .foregroundStyle(.readableSecondary)
             }
             Section {
                 Toggle("Record traffic while the window is closed", isOn: $appState.recordsTrafficInBackground)
@@ -69,14 +70,15 @@ private struct GeneralSettings: View {
             } footer: {
                 Text("Totals per destination only count what PulseDeck saw while it was recording. Host names are looked up with your Mac's DNS resolver (reverse lookups of the destination addresses).")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.readableSecondary)
+                    .foregroundStyle(.readableSecondary)
             }
             Section {
                 Toggle("Launch at login", isOn: Binding(get: { loginItem.isEnabled }, set: { loginItem.setEnabled($0) }))
                 if loginItem.requiresApproval {
                     HStack {
                         Label("Allow PulseDeck in System Settings to finish turning this on.", systemImage: "exclamationmark.triangle")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.readableSecondary)
                         Spacer()
                         Button("Open Login Items…") { loginItem.openSystemSettings() }
                     }
@@ -99,7 +101,8 @@ private struct GeneralSettings: View {
             } footer: {
                 Text("When the window is closed, PulseDeck stays in the menu bar. Without the Dock icon it also does not appear in Cmd-Tab and has no menus of its own at the top of the screen; open it from the menu bar.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.readableSecondary)
+                    .foregroundStyle(.readableSecondary)
             }
         }
         .formStyle(.grouped)
@@ -153,7 +156,8 @@ private struct UpdateSettings: View {
             } footer: {
                 Text("PulseDeck checks at launch and once a day. With automatic installation it restarts by itself as soon as a new version is ready.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.readableSecondary)
+                    .foregroundStyle(.readableSecondary)
             }
             Section {
                 LabeledContent("Installed version", value: version)
@@ -189,7 +193,8 @@ private struct MenuBarSettings: View {
             } footer: {
                 Text("Battery Power is the battery's charge (+) or discharge (−) power, derived from voltage × current — not the Mac's total power use. Battery metrics need a Mac with a battery.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.readableSecondary)
+                    .foregroundStyle(.readableSecondary)
             }
             Section {
                 Picker("Refresh in background", selection: $appState.backgroundRefreshInterval) {
@@ -200,7 +205,8 @@ private struct MenuBarSettings: View {
             } footer: {
                 Text("While the main window and the menu bar panel are closed, metrics refresh less often to save energy. GPU, energy and process data are then collected only if the menu bar metric needs them.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.readableSecondary)
+                    .foregroundStyle(.readableSecondary)
             }
         }
         .formStyle(.grouped)
@@ -223,7 +229,7 @@ private struct SidebarSettings: View {
         Form {
             Section {
                 if disks.isEmpty {
-                    Text("No disks found.").foregroundStyle(.secondary)
+                    Text("No disks found.").foregroundStyle(.readableSecondary)
                 }
                 ForEach(disks) { disk in
                     DeviceVisibilityToggle(
@@ -255,7 +261,8 @@ private struct SidebarSettings: View {
                 HStack {
                     Text("Hidden devices are still monitored. You can also hide a device from its context menu in the Performance list.")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.readableSecondary)
+                        .foregroundStyle(.readableSecondary)
                     Spacer()
                     Button("Restore Defaults") {
                         appState.sidebarVisibility = SidebarVisibility()
@@ -288,7 +295,8 @@ private struct DeviceVisibilityToggle: View {
                     Text(verbatim: title)
                     Text(verbatim: detail)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.readableSecondary)
+                        .foregroundStyle(.readableSecondary)
                 }
             } icon: {
                 Image(systemName: systemImage)

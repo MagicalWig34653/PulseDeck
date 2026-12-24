@@ -134,6 +134,9 @@ final class AppState {
     /// resource row in the menu bar panel). The window consumes and clears it.
     var requestedItem: PerformanceItem? = nil
 
+    /// The section chosen in the View menu; consumed by the main window like `requestedItem`.
+    var requestedSection: AppSection? = nil
+
     /// Which disks and network interfaces the Performance list shows. Persisted as JSON.
     var sidebarVisibility: SidebarVisibility {
         didSet {

@@ -61,7 +61,7 @@ struct TailscaleSection: View {
                             if peer.isExitNode {
                                 Text("Exit Node")
                                     .font(.caption2)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(.readableSecondary)
                             }
                         }
                     }
@@ -152,7 +152,7 @@ struct TailscaleFlowDiagram: View {
     var body: some View {
         if peers.isEmpty {
             Text("No active connections")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.readableSecondary)
                 .frame(maxWidth: .infinity, minHeight: 80)
         } else {
             let height = CGFloat(peers.count) * Self.rowHeight
@@ -203,7 +203,7 @@ struct TailscaleFlowDiagram: View {
             if let subtitle {
                 Text(verbatim: subtitle)
                     .font(.caption2)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.readableSecondary)
             }
         }
         .padding(.horizontal, 10)
@@ -221,7 +221,7 @@ struct TailscaleFlowDiagram: View {
             Text(verbatim: "↓ \(peer.receivedBytesPerSecond.value.map(Format.rate) ?? AppState.placeholder)  ↑ \(peer.sentBytesPerSecond.value.map(Format.rate) ?? AppState.placeholder)")
                 .font(.caption2)
                 .monospacedDigit()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.readableSecondary)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 4)

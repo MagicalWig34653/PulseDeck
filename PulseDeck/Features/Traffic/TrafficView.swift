@@ -125,8 +125,11 @@ struct TrafficView: View {
             ContentUnavailableView {
                 Label("Traffic", systemImage: AppSection.traffic.systemImage)
             } description: {
-                Text("Not Available")
-                Text(reason.explanation)
+                Group {
+                    Text("Not Available")
+                    Text(reason.explanation)
+                }
+                .foregroundStyle(.readableSecondary)
             }
         } else if !model.hasBuilt || (ledgerIsEmpty && isWaitingForFirstSample) {
             ProgressView()
@@ -208,7 +211,22 @@ struct TrafficView: View {
                 groupingPicker
                 filterToggles
             }
+            // Seven segments are wider than the smallest window leaves beside the sidebar.
+            VStack(alignment: .leading, spacing: 8) {
+                groupingMenu
+                filterToggles
+            }
         }
+    }
+
+    private var groupingMenu: some View {
+        Picker("Group by", selection: groupingBinding) {
+            ForEach(FlowGrouping.allCases, id: \.self) { option in
+                Text(verbatim: option.title).tag(option)
+            }
+        }
+        .pickerStyle(.menu)
+        .fixedSize()
     }
 
     private var groupingPicker: some View {
@@ -274,7 +292,7 @@ struct TrafficView: View {
                             Text("No destinations match the filters")
                         }
                     }
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.readableSecondary)
                 }
             }
 
@@ -290,7 +308,7 @@ struct TrafficView: View {
                 Spacer()
             }
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.readableSecondary)
         }
     }
 
