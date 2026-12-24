@@ -41,12 +41,15 @@ struct USBView: View {
         // two-axis scroll view centres content smaller than the viewport.)
         ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: 20) {
-                HStack(spacing: 28) {
-                    summary("Devices", snapshot.devicesDescription)
-                    summary("Buses", "\(snapshot.controllers.count)")
-                    summary("Allocated Power", Self.allocatedPower(snapshot) ?? AppState.placeholder,
-                            help: "Bus power the Mac granted to all USB devices together.")
-                    summary("Fastest Link", (snapshot.thunderboltPorts + snapshot.controllers).compactMap(\.fastestSpeed).max()?.summaryName ?? AppState.placeholder)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 28) {
+                        deviceTotals(snapshot)
+                        linkTotals(snapshot)
+                    }
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(spacing: 28) { deviceTotals(snapshot) }
+                        HStack(spacing: 28) { linkTotals(snapshot) }
+                    }
                 }
 
                 ScrollView(.horizontal) {
@@ -63,6 +66,19 @@ struct USBView: View {
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    @ViewBuilder
+    private func deviceTotals(_ snapshot: USBSnapshot) -> some View {
+        summary("Devices", snapshot.devicesDescription)
+        summary("Buses", "\(snapshot.controllers.count)")
+    }
+
+    @ViewBuilder
+    private func linkTotals(_ snapshot: USBSnapshot) -> some View {
+        summary("Allocated Power", Self.allocatedPower(snapshot) ?? AppState.placeholder,
+                help: "Bus power the Mac granted to all USB devices together.")
+        summary("Fastest Link", (snapshot.thunderboltPorts + snapshot.controllers).compactMap(\.fastestSpeed).max()?.summaryName ?? AppState.placeholder)
     }
 
     private func summary(_ label: LocalizedStringResource, _ value: String, help: LocalizedStringResource? = nil) -> some View {
@@ -305,7 +321,7 @@ private struct SpeedLegend: View {
     private static let entries: [USBSpeed] = [.full, .high, .superSpeed, .superSpeedPlus, .superSpeedPlusBy2, .usb4Gbps40]
 
     var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 250), alignment: .leading)], alignment: .leading, spacing: 6) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 210), alignment: .leading)], alignment: .leading, spacing: 6) {
             ForEach(Self.entries, id: \.self) { speed in
                 HStack(spacing: 5) {
                     LinkSwatch(speed: speed)

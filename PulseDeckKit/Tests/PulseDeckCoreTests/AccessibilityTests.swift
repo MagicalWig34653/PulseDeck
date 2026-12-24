@@ -65,4 +65,10 @@ import Testing
         #expect(UnavailableReason.awaitingBaseline.isTransient)
         #expect(UnavailableReason.transientFailure("x").isTransient)
     }
+
+    @Test func aMissingMachineValueSaysWhy() {
+        #expect(VMMissingValue(reason: .notApplicable, isRunning: true) == .notReported)
+        #expect(VMMissingValue(reason: .notApplicable, isRunning: false) == .notRunning)
+        #expect(VMMissingValue(reason: .permissionDenied, isRunning: true) == .other(.permissionDenied))
+    }
 }

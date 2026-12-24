@@ -2,10 +2,11 @@ import PulseDeckCore
 import SwiftUI
 
 /// The system inspector where the page has room for it; in a narrower window the same panel lies
-/// over the trailing edge while it is shown, and takes no width while it is hidden.
+/// over the trailing edge, only after the user asked for it, and takes no width while hidden.
 struct AdaptiveInspector<Panel: View>: ViewModifier {
     @Binding var isPresented: Bool
     let maximumWidth: CGFloat
+    var onDockingChange: (Bool) -> Void = { _ in }
     @ViewBuilder let panel: () -> Panel
 
     func body(content: Content) -> some View {
@@ -18,7 +19,21 @@ struct AdaptiveInspector<Panel: View>: ViewModifier {
             } else {
                 content.overlay(alignment: .trailing) {
                     if isPresented {
-                        panel()
+                        VStack(spacing: 0) {
+                            Button {
+                                isPresented = false
+                            } label: {
+                                Label("Close Inspector", systemImage: "xmark.circle.fill")
+                                    .labelStyle(.iconOnly)
+                                    .frame(width: 28, height: 28)
+                            }
+                            .buttonStyle(.plain)
+                            .help(Text("Close Inspector"))
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                            .padding(.horizontal, 8)
+                            panel()
+                                .frame(maxHeight: .infinity)
+                        }
                             .frame(width: InspectorPlacement.overlayWidth)
                             .frame(maxHeight: .infinity)
                             .background(.background)
@@ -26,6 +41,14 @@ struct AdaptiveInspector<Panel: View>: ViewModifier {
                     }
                 }
             }
+        }
+        .onGeometryChange(for: Bool?.self) { geometry in
+            geometry.size.width > 0 ? InspectorPlacement.isDocked(availableWidth: geometry.size.width) : nil
+        } action: { docks in
+            guard let docks else { return }
+            // A panel that would cover the page is never opened unasked.
+            if !docks { isPresented = false }
+            onDockingChange(docks)
         }
     }
 }

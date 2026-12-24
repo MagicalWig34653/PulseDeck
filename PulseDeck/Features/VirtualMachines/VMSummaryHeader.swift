@@ -39,7 +39,7 @@ struct VMSummaryHeader: View {
                 accessibilityLabel: Text("Host CPU use of all virtual machines"),
                 scrollsSmoothly: false
             )
-            .frame(minWidth: 120, maxWidth: .infinity)
+            .frame(minWidth: 90, maxWidth: .infinity)
             .frame(height: Self.chartHeight)
 
             TimeSeriesChart(
@@ -50,7 +50,7 @@ struct VMSummaryHeader: View {
                 accessibilityLabel: Text("Host memory use of all virtual machines"),
                 scrollsSmoothly: false
             )
-            .frame(minWidth: 120, maxWidth: .infinity)
+            .frame(minWidth: 90, maxWidth: .infinity)
             .frame(height: Self.chartHeight)
         }
     }

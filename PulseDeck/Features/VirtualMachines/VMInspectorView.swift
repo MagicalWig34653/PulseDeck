@@ -173,6 +173,8 @@ private struct VMDetailView: View {
                     .font(.callout)
                     .foregroundStyle(.readableSecondary)
             }
+            missingReason(value)
+                .frame(maxWidth: .infinity, alignment: .trailing)
             chart()
                 .frame(height: Self.chartHeight)
         }
@@ -217,6 +219,22 @@ private struct VMDetailView: View {
         }
     }
 
+    /// The visible reason under a "Not Available" value; nothing for present or temporary ones.
+    @ViewBuilder
+    private func missingReason(_ value: MetricState<String>) -> some View {
+        if case .unavailable(let reason) = value, !reason.isTransient {
+            let text = switch VMMissingValue(reason: reason, isRunning: machine.state.isRunning) {
+            case .notReported: Text("\(machine.providerName) does not report this.")
+            case .notRunning: Text("The machine is not running.")
+            case .other(let reason): Text(reason.explanation)
+            }
+            text
+                .font(.caption)
+                .foregroundStyle(.readableSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     private var processText: String? {
         guard machine.usage.processCount > 0 || !machine.hostProcessIDs.isEmpty else { return nil }
         let count = max(machine.usage.processCount, machine.hostProcessIDs.count)
@@ -241,9 +259,13 @@ private struct VMDetailView: View {
 
     private func fact(_ label: LocalizedStringResource, _ value: MetricState<String>) -> some View {
         LabeledContent {
-            MetricStateText(state: value)
-                .multilineTextAlignment(.trailing)
-                .textSelection(.enabled)
+            VStack(alignment: .trailing, spacing: 2) {
+                MetricStateText(state: value)
+                    .multilineTextAlignment(.trailing)
+                    .textSelection(.enabled)
+                missingReason(value)
+                    .multilineTextAlignment(.trailing)
+            }
         } label: {
             Text(label)
         }

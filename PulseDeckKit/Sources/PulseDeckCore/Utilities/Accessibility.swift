@@ -126,6 +126,21 @@ extension VMResourceDraft.ApplyPlan {
     public var isDefaultAction: Bool { self == .applyNow }
 }
 
+/// Why a value of a virtual machine is missing, in the machine's terms rather than the metric's.
+public enum VMMissingValue: Equatable, Sendable {
+    case notReported
+    case notRunning
+    case other(UnavailableReason)
+
+    public init(reason: UnavailableReason, isRunning: Bool) {
+        if reason == .notApplicable {
+            self = isRunning ? .notReported : .notRunning
+        } else {
+            self = .other(reason)
+        }
+    }
+}
+
 extension UnavailableReason {
     /// Only temporary: the UI shows a dash. Lasting reasons are written out next to the value.
     public var isTransient: Bool {
