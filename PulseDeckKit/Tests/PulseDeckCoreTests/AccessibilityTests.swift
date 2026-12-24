@@ -52,6 +52,13 @@ import Testing
         #expect(!VMResourceDraft.ApplyPlan.waitForTransition.isDefaultAction)
     }
 
+    @Test func inspectorDocksOnlyWhereThePageStillFits() {
+        // 480 pt is what the smallest window leaves beside the sidebar.
+        #expect(!InspectorPlacement.isDocked(availableWidth: 480))
+        #expect(InspectorPlacement.isDocked(availableWidth: 720))
+        #expect(InspectorPlacement.overlayWidth < 480)
+    }
+
     @Test func lastingReasonsAreExplainedOnScreen() {
         #expect(!UnavailableReason.unsupportedHardware.isTransient)
         #expect(!UnavailableReason.noPublicAPI.isTransient)

@@ -22,6 +22,8 @@ struct PerformanceItemRow: View {
                     }
                     .font(.caption)
                     .lineLimit(1)
+                    // Long rates shrink a little before they lose their end.
+                    .minimumScaleFactor(0.85)
                 }
             } icon: {
                 Image(systemName: systemImage)

@@ -111,6 +111,16 @@ extension USBSpeed {
     }
 }
 
+/// Where a page's inspector goes. A docked column reserves its width even while hidden, which in
+/// a small window pushed the sidebar off screen.
+public enum InspectorPlacement {
+    /// Page (at least 345 pt) plus the inspector's ideal width (340 pt).
+    public static let minimumDockedWidth = 690.0
+    public static let overlayWidth = 300.0
+
+    public static func isDocked(availableWidth: Double) -> Bool { availableWidth >= minimumDockedWidth }
+}
+
 extension VMResourceDraft.ApplyPlan {
     /// Return confirms only a change that leaves the machine running as it is.
     public var isDefaultAction: Bool { self == .applyNow }

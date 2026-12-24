@@ -145,7 +145,7 @@ struct VirtualMachinesView: View {
             Divider()
             footer(shown: visible.count, in: snapshot)
         }
-        .inspector(isPresented: $showsInspector) {
+        .modifier(AdaptiveInspector(isPresented: $showsInspector, maximumWidth: 480) {
             VMInspectorView(
                 selection: selected,
                 providers: snapshot.providers,
@@ -153,8 +153,7 @@ struct VirtualMachinesView: View {
                 isBusy: { controller.isBusy($0) },
                 onEditResources: { editingID = $0.id }
             )
-            .inspectorColumnWidth(min: 280, ideal: 340, max: 480)
-        }
+        })
     }
 
     private func table(_ rows: [VirtualMachineSnapshot], in snapshot: VirtualMachinesSnapshot) -> some View {

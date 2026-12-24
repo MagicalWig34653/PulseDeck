@@ -92,10 +92,9 @@ struct TrafficView: View {
             } message: {
                 Text("The bytes counted for every destination are forgotten. PulseDeck starts counting from zero.")
             }
-            .inspector(isPresented: $showsInspector) {
+            .modifier(AdaptiveInspector(isPresented: $showsInspector, maximumWidth: 520) {
                 TrafficInspector(rows: selectedRows, hostNames: model.hostNames)
-                    .inspectorColumnWidth(min: 280, ideal: 340, max: 520)
-            }
+            })
             .onChange(of: selection) {
                 if !selection.isEmpty { showsInspector = true }
             }
