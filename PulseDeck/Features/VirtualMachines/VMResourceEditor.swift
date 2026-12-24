@@ -44,30 +44,41 @@ struct VMResourceEditor: View {
             HStack(spacing: 12) {
                 Text(verbatim: changeSummary)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.readableSecondary)
                     .lineLimit(2)
                 Spacer(minLength: 12)
                 Button("Cancel", role: .cancel) {
                     dismiss()
                 }
                 .keyboardShortcut(.cancelAction)
-                Button {
-                    onApply(draft.changes, plan)
-                    dismiss()
-                } label: {
-                    if plan == .stopApplyAndStart {
-                        Text("Stop, Apply and Start")
-                    } else {
-                        Text("Apply")
-                    }
-                }
-                .buttonStyle(.borderedProminent)
-                .keyboardShortcut(.defaultAction)
+                applyButton(plan)
                 .disabled(!draft.canApply || plan == .waitForTransition)
             }
             .padding(12)
         }
         .frame(minWidth: 460, idealWidth: 500, minHeight: 440, idealHeight: 560)
+    }
+
+    /// Prominent and bound to Return only when applying stops nothing.
+    @ViewBuilder
+    private func applyButton(_ plan: VMResourceDraft.ApplyPlan) -> some View {
+        let button = Button {
+            onApply(draft.changes, plan)
+            dismiss()
+        } label: {
+            if plan == .stopApplyAndStart {
+                Text("Stop, Apply and Start")
+            } else {
+                Text("Apply")
+            }
+        }
+        if plan.isDefaultAction {
+            button
+                .buttonStyle(.borderedProminent)
+                .keyboardShortcut(.defaultAction)
+        } else {
+            button
+        }
     }
 
     // MARK: - Notices
@@ -91,7 +102,7 @@ struct VMResourceEditor: View {
             }
         case .applyNow:
             Text("Changes are applied to “\(machine.name)” (\(machine.providerName)) and take effect the next time it starts.")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.readableSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -129,7 +140,7 @@ struct VMResourceEditor: View {
                     }
                 } else {
                     Text(verbatim: machine.resources.cpus.map { String($0) } ?? AppState.placeholder)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.readableSecondary)
                 }
             }
             if draft.canEditCPUs {
@@ -152,7 +163,7 @@ struct VMResourceEditor: View {
                         .monospacedDigit()
                 } else {
                     Text(verbatim: machine.resources.memoryBytes.map(Format.memory) ?? AppState.placeholder)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.readableSecondary)
                 }
             }
             if draft.canEditMemory {
@@ -210,7 +221,7 @@ struct VMResourceEditor: View {
                     }
                 } else {
                     Text(verbatim: machine.resources.diskBytes.map(Format.memory) ?? AppState.placeholder)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.readableSecondary)
                 }
             }
             if draft.canEditDisk {
@@ -249,7 +260,7 @@ struct VMResourceEditor: View {
     private func hint(_ text: String) -> some View {
         Text(verbatim: text)
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.readableSecondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 

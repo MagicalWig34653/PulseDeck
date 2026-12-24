@@ -24,14 +24,14 @@ struct TrafficTable: View {
             TableColumn("Country") { row in
                 Text(verbatim: row.location)
                     .lineLimit(1)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.readableSecondary)
             }
             .width(min: 90, ideal: 120)
             TableColumn("Provider · Service") { row in
                 Text(verbatim: row.providerService.isEmpty ? TrafficFormat.dash : row.providerService)
                     .lineLimit(1)
                     .truncationMode(.tail)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.readableSecondary)
             }
             .width(min: 110, ideal: 170)
             TableColumn("Received", value: \.receivedSort) { row in
@@ -68,7 +68,7 @@ struct TrafficTable: View {
                 Text(verbatim: row.lastSeenText)
                     .monospacedDigit()
                     .lineLimit(1)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.readableSecondary)
             }
             .width(min: 80, ideal: 110)
         }
@@ -128,7 +128,7 @@ struct TrafficTable: View {
             if let detail = row.detail {
                 Text(verbatim: detail)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.readableSecondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }

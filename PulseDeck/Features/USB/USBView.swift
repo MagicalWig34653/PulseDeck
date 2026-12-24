@@ -19,8 +19,11 @@ struct USBView: View {
                 ContentUnavailableView {
                     Label("USB", systemImage: AppSection.usb.systemImage)
                 } description: {
-                    Text("Not Available")
-                    Text(reason.explanation)
+                    Group {
+                        Text("Not Available")
+                        Text(reason.explanation)
+                    }
+                    .foregroundStyle(.readableSecondary)
                 }
             } else if let snapshot {
                 content(snapshot)
@@ -82,6 +85,7 @@ private struct USBTreeDiagram: View {
     private static let cardSize = CGSize(width: 210, height: 62)
     private static let columnGap: CGFloat = 76
     private static let rowGap: CGFloat = 18
+    private static let dash: [CGFloat] = [7, 4]
 
     /// The diagram's root: this Mac, with the buses as children.
     private struct Item {
@@ -146,7 +150,9 @@ private struct USBTreeDiagram: View {
                         path.addCurve(to: to, control1: CGPoint(x: middle, y: from.y), control2: CGPoint(x: middle, y: to.y))
                         let speed = child.node?.speed
                         context.stroke(path, with: .color((speed?.color ?? .secondary).opacity(0.75)),
-                                       style: StrokeStyle(lineWidth: speed.map(Self.lineWidth) ?? 1.5, lineCap: .round))
+                                       style: StrokeStyle(lineWidth: speed.map(Self.lineWidth) ?? 1.5,
+                                                          lineCap: speed?.linkStyle.isDashed == true ? .butt : .round,
+                                                          dash: speed?.linkStyle.isDashed == true ? Self.dash : []))
                     }
                 }
             }
@@ -241,12 +247,12 @@ private struct NodeCard: View {
                         Text(verbatim: trailing)
                             .font(.caption.weight(.medium))
                             .monospacedDigit()
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(.readablePower)
                     }
                 }
                 Text(verbatim: subtitle)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.readableSecondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
@@ -271,11 +277,27 @@ private struct SpeedBadge: View {
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
             .background(.background, in: .capsule)
-            .overlay(Capsule().strokeBorder(speed.color.opacity(0.7)))
-            .foregroundStyle(speed.color)
+            .overlay(Capsule().strokeBorder(speed.color.opacity(0.7),
+                                            style: StrokeStyle(lineWidth: 1, dash: speed.linkStyle.isDashed ? [4, 2] : [])))
+            // Text in the label colour: the hues alone are too faint to read.
+            .foregroundStyle(.primary)
             .fixedSize()
             .help(Text(verbatim: speed.name))
             .accessibilityLabel(Text(verbatim: speed.name))
+    }
+}
+
+/// The legend's piece of a link, drawn like the link itself (dashed or solid).
+private struct LinkSwatch: View {
+    let speed: USBSpeed
+
+    var body: some View {
+        Path { path in
+            path.move(to: CGPoint(x: 0, y: 2))
+            path.addLine(to: CGPoint(x: 26, y: 2))
+        }
+        .stroke(speed.color, style: StrokeStyle(lineWidth: 4, dash: speed.linkStyle.isDashed ? [7, 4] : []))
+        .frame(width: 26, height: 4)
     }
 }
 
@@ -286,13 +308,13 @@ private struct SpeedLegend: View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 250), alignment: .leading)], alignment: .leading, spacing: 6) {
             ForEach(Self.entries, id: \.self) { speed in
                 HStack(spacing: 5) {
-                    Capsule().fill(speed.color).frame(width: 14, height: 4)
+                    LinkSwatch(speed: speed)
                     Text(verbatim: speed == .usb4Gbps40 ? "\(speed.name) · 20–120 Gbit/s" : "\(speed.name) · \(Format.bitRate(Double(speed.bitsPerSecond)))")
                 }
             }
         }
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(.readableSecondary)
         .accessibilityElement(children: .combine)
     }
 }
@@ -304,14 +326,14 @@ extension USBSpeed {
         rawValue >= USBSpeed.usb4Gbps20.rawValue ? Format.bitRate(Double(bitsPerSecond)) : name
     }
 
-    /// USB 1 grey, USB 2 blue, USB 3 Gen 1 teal, Gen 2 and faster green, USB4 / Thunderbolt purple.
+    /// USB 1 grey, USB 2 blue, USB 3 Gen 1 teal, Gen 2 and faster green (×2 dashed), USB4 / Thunderbolt purple.
     var color: Color {
-        switch self {
-        case .low, .full: .gray
-        case .high: .blue
-        case .superSpeed: .teal
-        case .superSpeedPlus, .superSpeedPlusBy2: .green
-        case .usb4Gbps20, .usb4Gbps40, .usb4Gbps80, .usb4Gbps120: .purple
+        switch linkStyle.hue {
+        case .gray: .gray
+        case .blue: .blue
+        case .teal: .teal
+        case .green: .green
+        case .purple: .purple
         }
     }
 }

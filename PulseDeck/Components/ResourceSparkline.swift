@@ -6,6 +6,7 @@ import SwiftUI
 /// Available, desktops for energy) rather than an empty or zero line.
 struct ResourceSparkline: View {
     @Environment(AppState.self) private var appState
+    @Environment(\.backgroundProminence) private var backgroundProminence
     let item: PerformanceItem
 
     init(item: PerformanceItem) {
@@ -22,7 +23,8 @@ struct ResourceSparkline: View {
         if let sparkline {
             TimeSeriesChart(
                 history: sparkline.history,
-                series: sparkline.series,
+                // Accent-coloured lines vanish on the selection, so they turn white there.
+                series: backgroundProminence == .increased ? sparkline.series.map { $0.recolored(.white) } : sparkline.series,
                 yAxis: sparkline.yAxis,
                 format: sparkline.format,
                 accessibilityLabel: Text(category.title),

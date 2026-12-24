@@ -13,6 +13,11 @@ struct ChartSeries {
     var isFilled = true
     /// Formatter for this series in the hover callout; defaults to the chart's formatter.
     var format: ((Double) -> String)?
+
+    /// The same series in another colour.
+    func recolored(_ color: Color) -> ChartSeries {
+        ChartSeries(label: label, color: color, value: value, isDrawn: isDrawn, isFilled: isFilled, format: format)
+    }
 }
 
 /// Vertical scale of a chart.
@@ -72,7 +77,7 @@ struct TimeSeriesChart: View {
                     Text(verbatim: axisFormat(upperBound))
                 }
                 .font(.caption2)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.readableSecondary)
                 .monospacedDigit()
             }
             ZStack {
@@ -102,7 +107,7 @@ struct TimeSeriesChart: View {
                     Text(verbatim: axisFormat(0))
                 }
                 .font(.caption2)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.readableSecondary)
             }
         }
         .modifier(ChartAccessibility(

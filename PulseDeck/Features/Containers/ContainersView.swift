@@ -81,14 +81,20 @@ struct ContainersView: View {
             ContentUnavailableView {
                 Label("No Container Engine", systemImage: AppSection.containers.systemImage)
             } description: {
-                Text("No running Docker engine was found. Start Colima with “colima start” (or Docker Desktop) and its containers appear here.")
+                Group {
+                    Text("No running Docker engine was found. Start Colima with “colima start” (or Docker Desktop) and its containers appear here.")
+                }
+                .foregroundStyle(.readableSecondary)
             }
         case .unavailable(let reason)? where !reason.isTransient:
             ContentUnavailableView {
                 Label("Containers", systemImage: AppSection.containers.systemImage)
             } description: {
-                Text("Not Available")
-                Text(reason.explanation)
+                Group {
+                    Text("Not Available")
+                    Text(reason.explanation)
+                }
+                .foregroundStyle(.readableSecondary)
             }
         case .available?, .unavailable?:
             VStack(spacing: 0) {
@@ -157,7 +163,7 @@ struct ContainersView: View {
             .width(min: 70, ideal: 120)
             TableColumn("Project") { container in
                 Text(verbatim: container.composeProject ?? "")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.readableSecondary)
             }
             .width(min: 60, ideal: 90)
         }
@@ -189,7 +195,7 @@ struct ContainersView: View {
             }
         }
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(.readableSecondary)
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
     }

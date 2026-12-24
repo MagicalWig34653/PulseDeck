@@ -26,7 +26,7 @@ struct TrafficTreemapView: View {
                         .fill(.background.secondary)
                         .overlay {
                             Text("No traffic to show")
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.readableSecondary)
                         }
                 } else {
                     GeometryReader { geometry in
@@ -45,7 +45,7 @@ struct TrafficTreemapView: View {
                     Text("The bar along each tile's bottom edge splits received from sent.")
                 }
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.readableSecondary)
                 .accessibilityHidden(true)
             }
         }
@@ -173,14 +173,14 @@ private struct TrafficTileView: View {
                 if size.height >= 56 {
                     Text(verbatim: tile.valueText + " · " + Format.percent(tile.share))
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.readableSecondary)
                         .monospacedDigit()
                         .lineLimit(1)
                 }
                 if size.height >= 76, size.width >= 150, !tile.directionText.isEmpty {
                     Text(verbatim: tile.directionText)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.readableSecondary)
                         .monospacedDigit()
                         .lineLimit(1)
                 }

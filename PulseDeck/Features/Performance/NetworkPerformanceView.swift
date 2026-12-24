@@ -24,7 +24,10 @@ struct NetworkPerformanceView: View {
             ContentUnavailableView {
                 Label(interfaceID, systemImage: ResourceCategory.network.systemImage)
             } description: {
-                Text("This network interface is no longer present.")
+                Group {
+                    Text("This network interface is no longer present.")
+                }
+                .foregroundStyle(.readableSecondary)
             }
         } else {
             ScrollView {
