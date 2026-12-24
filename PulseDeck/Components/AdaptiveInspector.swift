@@ -1,8 +1,8 @@
 import PulseDeckCore
 import SwiftUI
 
-/// The system inspector where the page has room for it; in a narrower window the same panel lies
-/// over the trailing edge, only after the user asked for it, and takes no width while hidden.
+/// The system inspector where the page has room for it; in a narrower window the same panel
+/// replaces the page, only after the user asked for it, until it is closed.
 struct AdaptiveInspector<Panel: View>: ViewModifier {
     @Binding var isPresented: Bool
     let maximumWidth: CGFloat
@@ -17,7 +17,13 @@ struct AdaptiveInspector<Panel: View>: ViewModifier {
                     panel().inspectorColumnWidth(min: 280, ideal: 340, max: maximumWidth)
                 }
             } else {
-                content.overlay(alignment: .trailing) {
+                // The panel takes the page's place. The page stays in the hierarchy (toolbar, selection,
+                // scroll position) but invisible, so none of its AppKit views draw through the panel.
+                ZStack {
+                    content
+                        .opacity(isPresented ? 0 : 1)
+                        .allowsHitTesting(!isPresented)
+                        .accessibilityHidden(isPresented)
                     if isPresented {
                         VStack(spacing: 0) {
                             Button {
@@ -34,10 +40,6 @@ struct AdaptiveInspector<Panel: View>: ViewModifier {
                             panel()
                                 .frame(maxHeight: .infinity)
                         }
-                            .frame(width: InspectorPlacement.overlayWidth)
-                            .frame(maxHeight: .infinity)
-                            .background(.background)
-                            .overlay(alignment: .leading) { Divider() }
                     }
                 }
             }

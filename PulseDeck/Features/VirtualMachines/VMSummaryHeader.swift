@@ -29,7 +29,7 @@ struct VMSummaryHeader: View {
                     help: "Memory that the processes of all virtual machines occupy on this Mac."
                 )
             }
-            .frame(width: 150, alignment: .leading)
+            .frame(width: 120, alignment: .leading)
 
             TimeSeriesChart(
                 history: history,
@@ -39,7 +39,7 @@ struct VMSummaryHeader: View {
                 accessibilityLabel: Text("Host CPU use of all virtual machines"),
                 scrollsSmoothly: false
             )
-            .frame(minWidth: 90, maxWidth: .infinity)
+            .frame(minWidth: 100, maxWidth: .infinity)
             .frame(height: Self.chartHeight)
 
             TimeSeriesChart(
@@ -50,7 +50,7 @@ struct VMSummaryHeader: View {
                 accessibilityLabel: Text("Host memory use of all virtual machines"),
                 scrollsSmoothly: false
             )
-            .frame(minWidth: 90, maxWidth: .infinity)
+            .frame(minWidth: 100, maxWidth: .infinity)
             .frame(height: Self.chartHeight)
         }
     }

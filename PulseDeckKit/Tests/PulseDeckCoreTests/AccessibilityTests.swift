@@ -56,7 +56,6 @@ import Testing
         // 480 pt is what the smallest window leaves beside the sidebar.
         #expect(!InspectorPlacement.isDocked(availableWidth: 480))
         #expect(InspectorPlacement.isDocked(availableWidth: 720))
-        #expect(InspectorPlacement.overlayWidth < 480)
     }
 
     @Test func lastingReasonsAreExplainedOnScreen() {

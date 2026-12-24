@@ -116,7 +116,6 @@ extension USBSpeed {
 public enum InspectorPlacement {
     /// Page (at least 345 pt) plus the inspector's ideal width (340 pt).
     public static let minimumDockedWidth = 690.0
-    public static let overlayWidth = 300.0
 
     public static func isDocked(availableWidth: Double) -> Bool { availableWidth >= minimumDockedWidth }
 }
