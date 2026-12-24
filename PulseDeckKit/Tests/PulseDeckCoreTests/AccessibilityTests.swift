@@ -1,0 +1,61 @@
+import Testing
+@testable import PulseDeckCore
+
+@Suite struct AccessibilityTests {
+    /// Surfaces secondary text sits on, as measured on the screenshots (window, card, sidebar).
+    private let lightSurfaces = [RGBA(white: 1), RGBA(white: 0.96), RGBA(white: 0.93)]
+    private let darkSurfaces = [RGBA(white: 0.08), RGBA(white: 0.12), RGBA(white: 0.17)]
+
+    @Test func secondaryTextReachesAAContrast() {
+        for surface in lightSurfaces {
+            #expect(TextPalette.secondary.light.contrast(on: surface) >= 4.5)
+        }
+        for surface in darkSurfaces {
+            #expect(TextPalette.secondary.dark.contrast(on: surface) >= 4.5)
+        }
+    }
+
+    @Test func powerValuesReachAAContrast() {
+        for surface in lightSurfaces {
+            #expect(TextPalette.power.light.contrast(on: surface) >= 4.5)
+        }
+        for surface in darkSurfaces {
+            #expect(TextPalette.power.dark.contrast(on: surface) >= 4.5)
+        }
+    }
+
+    @Test func contrastMatchesWCAGReferencePoints() {
+        #expect(abs(RGBA(white: 0).contrast(on: RGBA(white: 1)) - 21) < 0.01)
+        #expect(abs(RGBA(white: 1).contrast(on: RGBA(white: 1)) - 1) < 0.01)
+    }
+
+    @Test func sectionShortcutsAreCommandOneToSix() {
+        #expect(AppShortcut.sections.map(\.key) == ["1", "2", "3", "4", "5", "6"])
+        #expect(AppShortcut.sections.allSatisfy { $0.modifiers == .command })
+    }
+
+    @Test func noShortcutShadowsASystemShortcut() {
+        for shortcut in AppShortcut.sections + [AppShortcut.quitProcess] {
+            #expect(!AppShortcut.reservedBySystem.contains(shortcut))
+        }
+    }
+
+    @Test func everyUSBLegendEntryLooksDifferentWithoutRelyingOnShade() {
+        let entries: [USBSpeed] = [.full, .high, .superSpeed, .superSpeedPlus, .superSpeedPlusBy2, .usb4Gbps40]
+        #expect(Set(entries.map(\.linkStyle)).count == entries.count)
+        #expect(USBSpeed.superSpeedPlus.linkStyle.isDashed != USBSpeed.superSpeedPlusBy2.linkStyle.isDashed)
+    }
+
+    @Test func stoppingAMachineIsNeverTheDefaultButton() {
+        #expect(VMResourceDraft.ApplyPlan.applyNow.isDefaultAction)
+        #expect(!VMResourceDraft.ApplyPlan.stopApplyAndStart.isDefaultAction)
+        #expect(!VMResourceDraft.ApplyPlan.waitForTransition.isDefaultAction)
+    }
+
+    @Test func lastingReasonsAreExplainedOnScreen() {
+        #expect(!UnavailableReason.unsupportedHardware.isTransient)
+        #expect(!UnavailableReason.noPublicAPI.isTransient)
+        #expect(UnavailableReason.awaitingBaseline.isTransient)
+        #expect(UnavailableReason.transientFailure("x").isTransient)
+    }
+}
