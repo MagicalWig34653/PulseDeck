@@ -46,3 +46,8 @@ mit Begründung in [`TECHNICAL_LIMITATIONS.md`](../TECHNICAL_LIMITATIONS.md).
 | USB: Gen 2×2 (20 Gbit/s) ist gestrichelt, Gen 2 durchgezogen. | Gleiches Grün war nicht unterscheidbar. |
 | Bilder der Behebung kommen aus einem Aufnahme-Zweig (`brain/hig-fix-pulsedeck-shots`), der nicht nach `main` geht. | Wie bei der Prüfung: Mac schonen, keine privaten Daten. |
 | Detailspalte (Traffic, Virtual Machines): angedockt nur ab 690 pt Seitenbreite, sonst liegt sie beim Öffnen über dem rechten Rand. | Die ausgeblendete Systemspalte reservierte Breite und schob im kleinsten Fenster die Seitenleiste aus dem Bild. |
+
+## 22.12.2026 – Pflege-Runde
+
+- **CI-Artefakte nur bei rotem Lauf, 3 Tage.** GitHub-Actions-Speicher war voll. Ausnahme: der
+  Screenshot-Lauf mit `commit: false` lädt die Bilder weiter hoch, sie gäbe es sonst nirgends.
