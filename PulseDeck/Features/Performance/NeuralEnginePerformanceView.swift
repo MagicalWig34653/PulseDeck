@@ -13,8 +13,11 @@ struct NeuralEnginePerformanceView: View {
             ContentUnavailableView {
                 Label("Neural Engine", systemImage: ResourceCategory.neuralEngine.systemImage)
             } description: {
-                Text("Not Available")
-                Text("PulseDeck found no Neural Engine it can read on this Mac. Intel Macs and virtual machines have none.")
+                Group {
+                    Text("Not Available")
+                    Text("PulseDeck found no Neural Engine it can read on this Mac. Intel Macs and virtual machines have none.")
+                }
+                .foregroundStyle(.readableSecondary)
             }
         } else {
             ScrollView {
