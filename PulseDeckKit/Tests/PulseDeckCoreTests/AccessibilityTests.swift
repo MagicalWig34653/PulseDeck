@@ -56,7 +56,6 @@ import Testing
         // 480 pt is what the smallest window leaves beside the sidebar.
         #expect(!InspectorPlacement.isDocked(availableWidth: 480))
         #expect(InspectorPlacement.isDocked(availableWidth: 720))
-        #expect(InspectorPlacement.overlayWidth < 480)
     }
 
     @Test func lastingReasonsAreExplainedOnScreen() {
@@ -64,5 +63,11 @@ import Testing
         #expect(!UnavailableReason.noPublicAPI.isTransient)
         #expect(UnavailableReason.awaitingBaseline.isTransient)
         #expect(UnavailableReason.transientFailure("x").isTransient)
+    }
+
+    @Test func aMissingMachineValueSaysWhy() {
+        #expect(VMMissingValue(reason: .notApplicable, isRunning: true) == .notReported)
+        #expect(VMMissingValue(reason: .notApplicable, isRunning: false) == .notRunning)
+        #expect(VMMissingValue(reason: .permissionDenied, isRunning: true) == .other(.permissionDenied))
     }
 }

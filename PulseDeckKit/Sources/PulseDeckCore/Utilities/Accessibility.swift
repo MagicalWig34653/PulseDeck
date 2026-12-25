@@ -116,7 +116,6 @@ extension USBSpeed {
 public enum InspectorPlacement {
     /// Page (at least 345 pt) plus the inspector's ideal width (340 pt).
     public static let minimumDockedWidth = 690.0
-    public static let overlayWidth = 300.0
 
     public static func isDocked(availableWidth: Double) -> Bool { availableWidth >= minimumDockedWidth }
 }
@@ -124,6 +123,21 @@ public enum InspectorPlacement {
 extension VMResourceDraft.ApplyPlan {
     /// Return confirms only a change that leaves the machine running as it is.
     public var isDefaultAction: Bool { self == .applyNow }
+}
+
+/// Why a value of a virtual machine is missing, in the machine's terms rather than the metric's.
+public enum VMMissingValue: Equatable, Sendable {
+    case notReported
+    case notRunning
+    case other(UnavailableReason)
+
+    public init(reason: UnavailableReason, isRunning: Bool) {
+        if reason == .notApplicable {
+            self = isRunning ? .notReported : .notRunning
+        } else {
+            self = .other(reason)
+        }
+    }
 }
 
 extension UnavailableReason {

@@ -187,7 +187,7 @@ struct VirtualMachinesView: View {
                 TableColumn("State", value: \VirtualMachineSnapshot.stateLabel) { machine in
                     Text(verbatim: machine.state.label)
                         .lineLimit(1)
-                        .foregroundStyle(machine.state.isRunning ? .primary : .secondary)
+                        .foregroundStyle(machine.state.isRunning ? AnyShapeStyle(.primary) : AnyShapeStyle(.readableSecondary))
                 }
                 .width(min: 70, ideal: 84)
                 TableColumn("CPUs", value: \VirtualMachineSnapshot.cpusSortValue) { machine in

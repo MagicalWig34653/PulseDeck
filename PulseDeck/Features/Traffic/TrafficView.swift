@@ -21,6 +21,7 @@ struct TrafficView: View {
     @State private var sortOrder = [KeyPathComparator(\TrafficRow.totalSort, order: .reverse)]
     @State private var selection = Set<TrafficRow.ID>()
     @State private var showsInspector = false
+    @State private var inspectorDocks = true
     @State private var isConfirmingReset = false
 
     private enum Keys {
@@ -92,11 +93,12 @@ struct TrafficView: View {
             } message: {
                 Text("The bytes counted for every destination are forgotten. PulseDeck starts counting from zero.")
             }
-            .modifier(AdaptiveInspector(isPresented: $showsInspector, maximumWidth: 520) {
+            .modifier(AdaptiveInspector(isPresented: $showsInspector, maximumWidth: 520, onDockingChange: { inspectorDocks = $0 }) {
                 TrafficInspector(rows: selectedRows, hostNames: model.hostNames)
             })
             .onChange(of: selection) {
-                if !selection.isEmpty { showsInspector = true }
+                // Over a narrow page it waits for the toolbar button.
+                if inspectorDocks && !selection.isEmpty { showsInspector = true }
             }
             .onChange(of: storedGrouping) {
                 model.expanded = []
