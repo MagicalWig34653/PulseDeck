@@ -43,7 +43,7 @@ public struct ObservationState: Hashable, Sendable {
 public enum SamplingDemand {
     /// - Foreground (1 Hz) while the main window or the menu bar panel is visible: the user is
     ///   looking at live values. Otherwise background (2–5 s, `backgroundInterval`).
-    /// - GPU and energy only while their previews are visible (Performance section, sidebar
+    /// - GPU, Neural Engine and energy only while their previews are visible (Performance section, sidebar
     ///   previews, menu bar panel) or the menu bar metric needs them.
     /// - Processes only while the Processes section is visible (the most expensive collector).
     public static func policy(
@@ -54,7 +54,7 @@ public enum SamplingDemand {
         var demand: Set<MetricKind> = []
         if state.isMainWindowVisible, let section = state.visibleSection {
             if section == .performance || state.showsResourcePreviewsInEverySection {
-                demand.formUnion([.gpu, .energy])
+                demand.formUnion([.gpu, .neuralEngine, .energy])
             }
             if section == .processes {
                 demand.insert(.processes)

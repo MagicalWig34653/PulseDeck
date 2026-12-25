@@ -22,6 +22,7 @@ public struct SystemSnapshot: Sendable {
     public var disks: MetricState<[DiskSnapshot]>
     public var network: MetricState<NetworkSnapshot>
     public var gpu: MetricState<GPUSnapshot>
+    public var neuralEngine: MetricState<NeuralEngineSnapshot>
     public var energy: MetricState<EnergySnapshot>
     public var processes: MetricState<[ProcessSnapshot]>
     public var cpuFrequency: MetricState<CPUFrequencySnapshot>
@@ -32,7 +33,7 @@ public struct SystemSnapshot: Sendable {
     public var virtualMachines: MetricState<VirtualMachinesSnapshot>
     public var flows: MetricState<NetworkFlowsSnapshot>
 
-    public init(sequence: UInt64, timestamp: SampleTimestamp, samplingMode: SamplingPolicy.Mode, cpu: MetricState<CPUSnapshot>, memory: MetricState<MemorySnapshot>, disks: MetricState<[DiskSnapshot]>, network: MetricState<NetworkSnapshot>, gpu: MetricState<GPUSnapshot>, energy: MetricState<EnergySnapshot>, processes: MetricState<[ProcessSnapshot]>, cpuFrequency: MetricState<CPUFrequencySnapshot> = .notSampled, tailscale: MetricState<TailscaleSnapshot> = .notSampled, containers: MetricState<ContainersSnapshot> = .notSampled, usb: MetricState<USBSnapshot> = .notSampled, thermals: MetricState<ThermalSnapshot> = .notSampled, virtualMachines: MetricState<VirtualMachinesSnapshot> = .notSampled, flows: MetricState<NetworkFlowsSnapshot> = .notSampled) {
+    public init(sequence: UInt64, timestamp: SampleTimestamp, samplingMode: SamplingPolicy.Mode, cpu: MetricState<CPUSnapshot>, memory: MetricState<MemorySnapshot>, disks: MetricState<[DiskSnapshot]>, network: MetricState<NetworkSnapshot>, gpu: MetricState<GPUSnapshot>, energy: MetricState<EnergySnapshot>, processes: MetricState<[ProcessSnapshot]>, cpuFrequency: MetricState<CPUFrequencySnapshot> = .notSampled, tailscale: MetricState<TailscaleSnapshot> = .notSampled, containers: MetricState<ContainersSnapshot> = .notSampled, usb: MetricState<USBSnapshot> = .notSampled, thermals: MetricState<ThermalSnapshot> = .notSampled, virtualMachines: MetricState<VirtualMachinesSnapshot> = .notSampled, flows: MetricState<NetworkFlowsSnapshot> = .notSampled, neuralEngine: MetricState<NeuralEngineSnapshot> = .notSampled) {
         self.sequence = sequence
         self.timestamp = timestamp
         self.samplingMode = samplingMode
@@ -41,6 +42,7 @@ public struct SystemSnapshot: Sendable {
         self.disks = disks
         self.network = network
         self.gpu = gpu
+        self.neuralEngine = neuralEngine
         self.energy = energy
         self.processes = processes
         self.cpuFrequency = cpuFrequency

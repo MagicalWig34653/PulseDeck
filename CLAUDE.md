@@ -120,6 +120,10 @@ The product owner approves each milestone explicitly. Ask before starting one un
   `nettop -m tcp`), HTTP/3 (QUIC provider) not double counted, reconnect after sleep, SwiftUI layout of both sections.
   The CI VM has no VM software, so the VM section shows its empty state there; Traffic shows the runner's own flows.
 
+### Neural Engine page (Performance)
+- `NeuralEngineMonitor` (IORegistry `H11ANEIn` power state, public IOKit, sandbox-safe) → `NeuralEngineSnapshot`, `SystemHistory.neuralEngine`,
+  `ResourceCategory.neuralEngine` page. Active/idle only, no utilization or watts: see L‑17. Demand-driven with the Performance section.
+
 ### Next
 - Actions were blocked for a day by the account's spending limit ("recent account payments have
   failed…"); jobs that fail within seconds without a runner mean that again — only the owner can fix it.

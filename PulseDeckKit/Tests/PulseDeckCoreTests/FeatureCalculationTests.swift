@@ -255,7 +255,7 @@ struct FeatureDemandTests {
 
     @Test func detailPagesAddTheirDomainsOnlyInPerformance() {
         let performance = ObservationState(isMainWindowVisible: true, visibleSection: .performance, detailPageDemand: [.cpuFrequency])
-        #expect(SamplingDemand.policy(for: performance).demand == [.gpu, .energy, .cpuFrequency])
+        #expect(SamplingDemand.policy(for: performance).demand == [.gpu, .neuralEngine, .energy, .cpuFrequency])
         var processes = performance
         processes.visibleSection = .processes
         #expect(!SamplingDemand.policy(for: processes).demand.contains(.cpuFrequency))

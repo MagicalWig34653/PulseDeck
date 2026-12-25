@@ -8,6 +8,7 @@ enum ResourceCategory: String, CaseIterable, Identifiable {
     case disks
     case network
     case gpu
+    case neuralEngine
     case energy
     case thermals
 
@@ -20,6 +21,7 @@ enum ResourceCategory: String, CaseIterable, Identifiable {
         case .disks: "Disks"
         case .network: "Network Interfaces"
         case .gpu: "GPU"
+        case .neuralEngine: "Neural Engine"
         case .energy: "Energy"
         case .thermals: "Thermals"
         }
@@ -32,6 +34,7 @@ enum ResourceCategory: String, CaseIterable, Identifiable {
         case .disks: "internaldrive"
         case .network: "network"
         case .gpu: "rectangle.3.group"
+        case .neuralEngine: "brain"
         case .energy: "bolt"
         case .thermals: "thermometer.medium"
         }
@@ -44,6 +47,7 @@ enum ResourceCategory: String, CaseIterable, Identifiable {
         case .disks: .disk
         case .network: .network
         case .gpu: .gpu
+        case .neuralEngine: .neuralEngine
         case .energy: .energy
         case .thermals: .thermals
         }
