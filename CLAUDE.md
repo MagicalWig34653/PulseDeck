@@ -94,10 +94,9 @@ The product owner approves each milestone explicitly. Ask before starting one un
   the list row shows `AppState.latestThermals`.
 - `BatterySnapshot.health` (`BatteryHealth`) from `AppleSmartBattery`, read with `SystemPowerIn`;
   `BatteryHealthSection` on Energy and Thermals.
-- **Leaner workflows** (done while the repo was private and macOS minutes ran out; the owner then made
-  it public, where hosted runners are free): `ci.yml` runs on `pull_request` and on `main` only (not on
-  branch pushes, not for `*.md`/`docs/**`), with cancel-in-progress, and builds once (`xcodebuild test`
-  with warnings as errors). So **open a (draft) PR to get CI**. `screenshots.yml`
+- **CI (23.12.2026):** `ci.yml` runs on every branch push (`pull_request` only for forks, not for
+  `*.md`/`docs/**`), unsigned, with cancel-in-progress per branch, and builds once (`xcodebuild test`
+  with warnings as errors). `screenshots.yml`
   takes `pages` (e.g. `thermals-dark`; `all` also does menu bar, icon, DMG). `release.yml` skips the
   package tests on `workflow_dispatch` unless `run_tests`. Don't dispatch CI or screenshots casually.
 

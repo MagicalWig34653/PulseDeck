@@ -23,7 +23,7 @@ struct MenuBarContentView: View {
                 if let mode = appState.latestSnapshot?.samplingMode {
                     Text(mode == .foreground ? "Live" : "Updating every few seconds")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.readableSecondary)
                 }
             }
 
@@ -93,7 +93,7 @@ private struct MenuBarOverviewRow: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(category.title)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.readableSecondary)
                     MetricStateText(state: appState.latestSnapshot?.preview(for: category))
                         .font(.callout)
                         .lineLimit(1)

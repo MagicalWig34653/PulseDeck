@@ -80,10 +80,10 @@ struct VMProviderStrip: View {
                                     .fontWeight(.medium)
                                 if let version = provider.version {
                                     Text(verbatim: version)
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(.readableSecondary)
                                 }
                                 Text(verbatim: "· \(provider.machineCount)")
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(.readableSecondary)
                                     .monospacedDigit()
                                 if isReadOnly(provider) {
                                     Text("Read-only")
@@ -120,7 +120,7 @@ struct VMProviderStrip: View {
                     Text("Notes on Providers")
                 }
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.readableSecondary)
             }
         }
     }

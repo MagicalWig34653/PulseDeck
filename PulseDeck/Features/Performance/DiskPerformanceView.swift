@@ -25,7 +25,10 @@ struct DiskPerformanceView: View {
             ContentUnavailableView {
                 Label(diskID, systemImage: ResourceCategory.disks.systemImage)
             } description: {
-                Text("This disk is no longer connected.")
+                Group {
+                    Text("This disk is no longer connected.")
+                }
+                .foregroundStyle(.readableSecondary)
             }
         } else {
             ScrollView {
@@ -60,7 +63,8 @@ struct DiskPerformanceView: View {
                             StatisticView(label: "Active Time", value: selected.activeTime.map(Format.percent),
                                           help: "macOS exposes no busy-time counter for storage devices.")
                         }
-                        DiskHealthSection(health: selected.health)
+                        DiskHealthSection(health: selected.health, temperatures: appState.history.diskTemperatures[selected.id],
+                                          driveName: selected.name)
                         DetailSection(title: "Capacity") {
                             StatisticView(label: "Capacity", value: selected.capacityBytes.map(Format.storage))
                             StatisticView(label: "Available", value: selected.availableBytes.map(Format.storage),
@@ -123,12 +127,36 @@ struct DiskPerformanceView: View {
 /// have no drive behind them, so they get no section.
 private struct DiskHealthSection: View {
     let health: MetricState<DiskHealth>
+    let temperatures: MetricHistory?
+    let driveName: String
+
+    /// Scale of the temperature chart when the drive names no warning limit.
+    private static let fallbackChartScale = 100.0
 
     var body: some View {
         switch health {
         case .available(let health):
+            if let temperatures {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Temperature")
+                        .font(.headline)
+                    TimeSeriesChart(
+                        history: temperatures,
+                        series: [ChartSeries(label: "Temperature", color: .red, value: { $0.values[0] })],
+                        yAxis: .automatic(minimum: health.warningTemperatureCelsius.map(Double.init) ?? Self.fallbackChartScale),
+                        format: Format.temperature,
+                        accessibilityLabel: Text("Temperature of \(driveName)")
+                    )
+                    .frame(height: 120)
+                }
+            }
             DetailSection(title: "Health") {
-                StatisticView(label: "Temperature", value: .available(Format.temperature(Double(health.temperatureCelsius))))
+                StatisticView(label: "Temperature", value: .available(Format.temperature(Double(health.temperatureCelsius))),
+                              help: "The drive's own sensor, read every 10 seconds.")
+                StatisticView(label: "Warning Temperature", value: Self.limit(health.warningTemperatureCelsius),
+                              help: "Above this the drive considers itself too hot.")
+                StatisticView(label: "Critical Temperature", value: Self.limit(health.criticalTemperatureCelsius),
+                              help: "Above this the drive may slow down or switch off to protect itself.")
                 StatisticView(label: "Condition", value: .available(Self.condition(health.status)),
                               help: "From the drive's own warnings, spare blocks and wear.")
                 StatisticView(label: "Wear", value: .available(Format.percent(Double(health.percentageUsed) / 100)),
@@ -170,6 +198,10 @@ private struct DiskHealthSection: View {
             Text("Health")
                 .font(.headline)
         }
+    }
+
+    private static func limit(_ celsius: Int?) -> MetricState<String> {
+        celsius.map { .available(Format.temperature(Double($0))) } ?? .unavailable(.unsupportedHardware)
     }
 
     private static func condition(_ status: DiskHealth.Status) -> String {

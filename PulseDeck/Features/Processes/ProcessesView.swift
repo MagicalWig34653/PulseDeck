@@ -36,8 +36,8 @@ struct ProcessesView: View {
                     } label: {
                         Label("Quit Process", systemImage: "xmark.octagon")
                     }
-                    .help(Text("Quit the selected process"))
-                    .keyboardShortcut("q", modifiers: [.command, .option])
+                    .help(Text("Quit the selected process (⌥⌘⌫)"))
+                    .keyboardShortcut(AppShortcut.quitProcess.swiftUI)
                     .disabled(selection.isEmpty)
                 }
             }
@@ -67,8 +67,11 @@ struct ProcessesView: View {
             ContentUnavailableView {
                 Label("Processes", systemImage: AppSection.processes.systemImage)
             } description: {
-                Text("Not Available")
-                Text(reason.explanation)
+                Group {
+                    Text("Not Available")
+                    Text(reason.explanation)
+                }
+                .foregroundStyle(.readableSecondary)
             }
         case .available?, .unavailable?:
             VStack(spacing: 0) {
@@ -165,7 +168,7 @@ struct ProcessesView: View {
             }
         }
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(.readableSecondary)
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
     }

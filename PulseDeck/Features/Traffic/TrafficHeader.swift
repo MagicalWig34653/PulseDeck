@@ -71,7 +71,7 @@ private struct TrafficStatTile: View {
         VStack(alignment: .leading, spacing: 3) {
             Text(label)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.readableSecondary)
             Text(verbatim: leadingArrow + value)
                 .font(.system(.title2, design: .rounded).weight(.semibold))
                 .monospacedDigit()
@@ -79,7 +79,7 @@ private struct TrafficStatTile: View {
                 .minimumScaleFactor(0.7)
             Text(verbatim: detail ?? " ")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.readableSecondary)
                 .monospacedDigit()
                 .lineLimit(1)
         }

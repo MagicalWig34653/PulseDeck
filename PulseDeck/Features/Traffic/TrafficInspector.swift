@@ -18,7 +18,10 @@ struct TrafficInspector: View {
                     ContentUnavailableView {
                         Label("No Selection", systemImage: "network")
                     } description: {
-                        Text("Select a destination or group to see its layer 3 and layer 4 details.")
+                        Group {
+                            Text("Select a destination or group to see its layer 3 and layer 4 details.")
+                        }
+                        .foregroundStyle(.readableSecondary)
                     }
                 case 1:
                     if let row = rows.first {
@@ -108,7 +111,7 @@ struct TrafficInspector: View {
                 if let detail = row.detail {
                     Text(verbatim: detail)
                         .font(.callout)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.readableSecondary)
                         .textSelection(.enabled)
                 }
             }
@@ -132,7 +135,7 @@ struct TrafficInspector: View {
     private func factRow(_ label: Text, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
             label
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.readableSecondary)
             Spacer(minLength: 12)
             Text(verbatim: value.isEmpty ? TrafficFormat.dash : value)
                 .monospacedDigit()
@@ -150,7 +153,7 @@ struct TrafficInspector: View {
             if ports.isEmpty {
                 Text("No ports recorded.")
                     .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.readableSecondary)
                     .padding(6)
             } else {
                 Grid(alignment: .trailing, horizontalSpacing: 10, verticalSpacing: 6) {
@@ -161,7 +164,7 @@ struct TrafficInspector: View {
                         Text("Flows")
                     }
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.readableSecondary)
                     Divider()
                     ForEach(Array(ports.prefix(Self.listLimit).enumerated()), id: \.offset) { _, port in
                         GridRow {
@@ -170,7 +173,7 @@ struct TrafficInspector: View {
                                 if let service = Self.serviceName(for: port, address: address) {
                                     Text(verbatim: service)
                                         .font(.caption)
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(.readableSecondary)
                                 }
                             }
                             .gridColumnAlignment(.leading)
@@ -187,7 +190,7 @@ struct TrafficInspector: View {
                 if ports.count > Self.listLimit {
                     Text("\(ports.count - Self.listLimit) more not shown")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.readableSecondary)
                         .padding(.horizontal, 6)
                         .padding(.bottom, 6)
                 }
@@ -216,7 +219,7 @@ struct TrafficInspector: View {
             if processes.isEmpty {
                 Text("No processes recorded.")
                     .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.readableSecondary)
                     .padding(6)
             } else {
                 Grid(alignment: .trailing, horizontalSpacing: 10, verticalSpacing: 6) {
@@ -226,7 +229,7 @@ struct TrafficInspector: View {
                         Text("↑")
                     }
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.readableSecondary)
                     Divider()
                     ForEach(Array(processes.prefix(Self.listLimit).enumerated()), id: \.offset) { _, process in
                         GridRow {
@@ -264,7 +267,7 @@ struct TrafficInspector: View {
                 if row.members.count > members.count {
                     Text("\(row.members.count - members.count) more in the table")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.readableSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
@@ -292,7 +295,7 @@ struct TrafficInspector: View {
             .disabled(addresses.isEmpty)
             Text("Select a single row to see its layer 3 and layer 4 details.")
                 .font(.callout)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.readableSecondary)
         }
     }
 }

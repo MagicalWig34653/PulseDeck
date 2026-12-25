@@ -23,13 +23,19 @@ struct VMInspectorView: View {
             ContentUnavailableView {
                 Label("No Selection", systemImage: AppSection.machines.systemImage)
             } description: {
-                Text("Select a virtual machine to see its resource use and settings.")
+                Group {
+                    Text("Select a virtual machine to see its resource use and settings.")
+                }
+                .foregroundStyle(.readableSecondary)
             }
         } else {
             ContentUnavailableView {
                 Label("\(selection.count) Virtual Machines", systemImage: AppSection.machines.systemImage)
             } description: {
-                Text("Select a single virtual machine to see its details.")
+                Group {
+                    Text("Select a single virtual machine to see its details.")
+                }
+                .foregroundStyle(.readableSecondary)
             }
         }
     }
@@ -89,7 +95,7 @@ private struct VMDetailView: View {
                         .textSelection(.enabled)
                     Text(verbatim: [machine.providerName, machine.guestDescription].filter { !$0.isEmpty }.joined(separator: " · "))
                         .font(.callout)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.readableSecondary)
                         .lineLimit(2)
                         .textSelection(.enabled)
                 }
@@ -165,7 +171,7 @@ private struct VMDetailView: View {
                 Spacer()
                 MetricStateText(state: value)
                     .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.readableSecondary)
             }
             chart()
                 .frame(height: Self.chartHeight)

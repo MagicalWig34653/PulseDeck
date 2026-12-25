@@ -12,6 +12,10 @@ mit Begründung in [`TECHNICAL_LIMITATIONS.md`](../TECHNICAL_LIMITATIONS.md).
   verweigert den Zugriff (L‑16).
 - **2026-12-22 · Angeschlossene Geräte nur dann unter das Gehäuse hängen, wenn an dem Port genau eines
   hängt.** Bei Ketten sagt die Registry nicht, wohin sie gehören; dann stehen sie am Port.
+- **2026-12-22 · Warn- und kritische Temperatur kommen aus den Angaben der Platte (WCTEMP/CCTEMP).**
+  Keine eigenen Grenzwerte: nennt die Platte keine, steht „Not Available“.
+- **2026-12-22 · Temperaturverlauf wie alle Diagramme (letzte 60 s).** Ein längerer Verlauf wäre eine
+  zweite Diagrammart; gelesen wird weiter alle 10 s.
 
 ## 22.12.2026 – Updates in der App (Karte F891AA6C)
 
@@ -30,6 +34,18 @@ mit Begründung in [`TECHNICAL_LIMITATIONS.md`](../TECHNICAL_LIMITATIONS.md).
 | Schalter „Hide Dock icon“ (Standard aus) in beiden Fassungen; nur `DockIcon.apply` setzt die Aktivierungsart. | Lino 22.12. 09:26. |
 | Testkopien: einzeln, per LaunchServices gestartet (`open`), ohne Dock- und Menüleisten-Symbol (`hideDockIcon`, `hideMenuBarItemForTests`), danach beendet und gelöscht. | Direkt aus der Agenten-Sitzung gestartete Kopien blieben als tote Symbole im Dock. |
 | Testläufe auf dem Mac nehmen nie den Fokus (`open -g`); Prüfungen, die nur mit sichtbaren Fenstern gehen, bleiben offen statt zu laufen. | Lino 22.12.: Testfenster stahlen den Maus-Fokus beim Arbeiten. |
+| 23.12.: Volle Tests und Builds laufen auf GitHubs Macs bei jedem Branch-Push (pull_request nur für Forks), ohne Signierung und ohne Geheimnisse; je Branch bricht ein neuerer Push den alten Lauf ab. GitHub lässt je Konto höchstens 5 Mac-Jobs zugleich laufen. Am Mac nur noch die betroffenen Tests. Ersetzt „`ci.yml` nur bei pull_request und main“. | Lino 23.12., Karte 0395B3C8. |
+
+## 24.12.2026 – HIG-Behebung (Karte 3C8316E3)
+
+| Entscheidung | Grund |
+|---|---|
+| „Quit Process“ liegt auf ⌥⌘⌫ statt ⌥⌘Q. | ⌥⌘Q gehört macOS („Quit and Keep Windows“); ⌘⌫ löscht im Suchfeld Text. |
+| Die sechs Bereiche stehen zusätzlich im Menü „View“ mit ⌘1–⌘6; die Werkzeugleiste bleibt bei Zeichen und bekommt Tooltips. | Keine Umgestaltung ohne Linos Bild-Freigabe. |
+| Nebentexte nutzen eine eigene, dunklere Farbe (`TextPalette.secondary`) statt der Systemfarbe; auf der Auswahl bleibt die Systemfarbe. | Die Systemfarbe erreicht im Hellen nur etwa 3,9 : 1 (Soll 4,5 : 1). |
+| USB: Gen 2×2 (20 Gbit/s) ist gestrichelt, Gen 2 durchgezogen. | Gleiches Grün war nicht unterscheidbar. |
+| Bilder der Behebung kommen aus einem Aufnahme-Zweig (`brain/hig-fix-pulsedeck-shots`), der nicht nach `main` geht. | Wie bei der Prüfung: Mac schonen, keine privaten Daten. |
+| Detailspalte (Traffic, Virtual Machines): angedockt nur ab 690 pt Seitenbreite, sonst liegt sie beim Öffnen über dem rechten Rand. | Die ausgeblendete Systemspalte reservierte Breite und schob im kleinsten Fenster die Seitenleiste aus dem Bild. |
 
 ## 22.12.2026 – Pflege-Runde
 

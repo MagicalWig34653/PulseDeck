@@ -20,8 +20,11 @@ struct GPUPerformanceView: View {
             ContentUnavailableView {
                 Label("GPU", systemImage: ResourceCategory.gpu.systemImage)
             } description: {
-                Text("Not Available")
-                Text(reason.explanation)
+                Group {
+                    Text("Not Available")
+                    Text(reason.explanation)
+                }
+                .foregroundStyle(.readableSecondary)
             }
         } else {
             ScrollView {
@@ -40,11 +43,11 @@ struct GPUPerformanceView: View {
                                     Text("Utilization Not Available")
                                         .font(.headline)
                                     Text("This GPU's driver does not publish a utilization statistic, and macOS provides no public API for system-wide GPU utilization.")
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(.readableSecondary)
                                 }
                             } icon: {
                                 Image(systemName: "chart.line.downtrend.xyaxis")
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(.readableSecondary)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(8)
@@ -98,7 +101,7 @@ struct GPUPerformanceView: View {
             }
             .width(min: 160, ideal: 240)
             TableColumn("Type") { device in
-                Text(verbatim: device.kindLabel).foregroundStyle(.secondary)
+                Text(verbatim: device.kindLabel).foregroundStyle(.readableSecondary)
             }
             .width(min: 120, ideal: 200)
             TableColumn("Utilization") { device in
@@ -124,7 +127,7 @@ struct SourceNote: View {
             Image(systemName: "info.circle")
         }
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(.readableSecondary)
         .fixedSize(horizontal: false, vertical: true)
     }
 }
