@@ -22,6 +22,7 @@ struct VirtualMachinesView: View {
     @State private var pendingAction: PendingAction?
     @State private var editingID: VirtualMachineSnapshot.ID?
     @State private var showsInspector = true
+    @State private var inspectorDocks = true
 
     private var snapshot: VirtualMachinesSnapshot? { appState.latestVMs?.value }
 
@@ -145,7 +146,7 @@ struct VirtualMachinesView: View {
             Divider()
             footer(shown: visible.count, in: snapshot)
         }
-        .modifier(AdaptiveInspector(isPresented: $showsInspector, maximumWidth: 480) {
+        .modifier(AdaptiveInspector(isPresented: $showsInspector, maximumWidth: 480, onDockingChange: { inspectorDocks = $0 }) {
             VMInspectorView(
                 selection: selected,
                 providers: snapshot.providers,
@@ -154,6 +155,10 @@ struct VirtualMachinesView: View {
                 onEditResources: { editingID = $0.id }
             )
         })
+        .onChange(of: selected.count) { _, count in
+            // Undocked, the panel shows one machine or gives the list back.
+            if count != 1 && !inspectorDocks { showsInspector = false }
+        }
     }
 
     private func table(_ rows: [VirtualMachineSnapshot], in snapshot: VirtualMachinesSnapshot) -> some View {
@@ -319,9 +324,15 @@ struct VirtualMachinesView: View {
             } label: {
                 Label("Inspector", systemImage: "sidebar.trailing")
             }
-            .help(Text("Show or hide the details of the selected virtual machine"))
-            .disabled(snapshot?.machines.isEmpty ?? true)
+            .help(Text(canToggleInspector
+                ? "Show or hide the details of the selected virtual machine"
+                : "Select a virtual machine to see its details"))
+            .disabled((snapshot?.machines.isEmpty ?? true) || !canToggleInspector)
         }
+    }
+
+    private var canToggleInspector: Bool {
+        InspectorPlacement.canToggle(isDocked: inspectorDocks, hasDetails: selected.count == 1, isPresented: showsInspector)
     }
 
     /// Exactly one machine is selected and its program lets PulseDeck change something.

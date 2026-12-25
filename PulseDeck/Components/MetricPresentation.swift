@@ -361,10 +361,11 @@ struct MetricStateText: View {
 /// Why a value is lastingly missing, written out below it. A tooltip alone hides the reason.
 struct UnavailableReasonText: View {
     let state: MetricState<String>?
+    var explanation: LocalizedStringResource?
 
     var body: some View {
         if case .unavailable(let reason)? = state, !reason.isTransient {
-            Text(reason.explanation)
+            Text(explanation ?? reason.explanation)
                 .font(.caption)
                 .foregroundStyle(.readableSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -377,6 +378,8 @@ struct StatisticView: View {
     let label: LocalizedStringResource
     let value: MetricState<String>?
     var help: LocalizedStringResource?
+    /// Replaces the general explanation of a lastingly missing value.
+    var missingReason: LocalizedStringResource?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
@@ -388,7 +391,7 @@ struct StatisticView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .textSelection(.enabled)
-            UnavailableReasonText(state: value)
+            UnavailableReasonText(state: value, explanation: missingReason)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .help(help.map { Text($0) } ?? Text(verbatim: ""))

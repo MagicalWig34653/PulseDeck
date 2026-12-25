@@ -58,6 +58,14 @@ import Testing
         #expect(InspectorPlacement.isDocked(availableWidth: 720))
     }
 
+    @Test func aNarrowPageNeverHidesItsListForAnEmptyPanel() {
+        #expect(!InspectorPlacement.canToggle(isDocked: false, hasDetails: false, isPresented: false))
+        #expect(InspectorPlacement.canToggle(isDocked: false, hasDetails: true, isPresented: false))
+        #expect(InspectorPlacement.canToggle(isDocked: false, hasDetails: false, isPresented: true))
+        // Beside the list an empty panel hides nothing.
+        #expect(InspectorPlacement.canToggle(isDocked: true, hasDetails: false, isPresented: false))
+    }
+
     @Test func lastingReasonsAreExplainedOnScreen() {
         #expect(!UnavailableReason.unsupportedHardware.isTransient)
         #expect(!UnavailableReason.noPublicAPI.isTransient)

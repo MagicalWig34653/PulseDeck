@@ -118,6 +118,12 @@ public enum InspectorPlacement {
     public static let minimumDockedWidth = 690.0
 
     public static func isDocked(availableWidth: Double) -> Bool { availableWidth >= minimumDockedWidth }
+
+    /// An undocked panel replaces the list, so it opens only when there is something to show:
+    /// an empty one would ask for a selection the user cannot make. Closing is always possible.
+    public static func canToggle(isDocked: Bool, hasDetails: Bool, isPresented: Bool) -> Bool {
+        isDocked || hasDetails || isPresented
+    }
 }
 
 extension VMResourceDraft.ApplyPlan {

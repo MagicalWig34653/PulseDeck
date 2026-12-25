@@ -58,6 +58,10 @@ struct TrafficView: View {
         model.snapshot.rows.filter { selection.contains($0.id) }
     }
 
+    private var canToggleInspector: Bool {
+        InspectorPlacement.canToggle(isDocked: inspectorDocks, hasDetails: !selectedRows.isEmpty, isPresented: showsInspector)
+    }
+
     private var selectedGroupIDs: Set<String> {
         Set(selection.compactMap { model.snapshot.rowsByID[$0]?.groupID })
     }
@@ -80,7 +84,10 @@ struct TrafficView: View {
                     } label: {
                         Label("Inspector", systemImage: "sidebar.trailing")
                     }
-                    .help(Text("Show or hide the details of the selection"))
+                    .help(Text(canToggleInspector
+                        ? "Show or hide the details of the selection"
+                        : "Select a destination or group to see its details"))
+                    .disabled(!canToggleInspector)
                 }
             }
             .confirmationDialog("Reset traffic totals?", isPresented: $isConfirmingReset, titleVisibility: .visible) {
@@ -97,8 +104,14 @@ struct TrafficView: View {
                 TrafficInspector(rows: selectedRows, hostNames: model.hostNames)
             })
             .onChange(of: selection) {
-                // Over a narrow page it waits for the toolbar button.
-                if inspectorDocks && !selection.isEmpty { showsInspector = true }
+                if !selection.isEmpty { showsInspector = true }
+            }
+            .onChange(of: selectedRows.isEmpty) { _, isEmpty in
+                if isEmpty && !inspectorDocks { showsInspector = false }
+            }
+            .onChange(of: showsInspector) { _, isShown in
+                // Back on the list, a click on the same row has to open its details again.
+                if !isShown && !inspectorDocks { selection = [] }
             }
             .onChange(of: storedGrouping) {
                 model.expanded = []
