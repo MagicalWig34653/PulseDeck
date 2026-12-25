@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import PulseDeckCore
 
@@ -77,5 +78,40 @@ import Testing
         #expect(VMMissingValue(reason: .notApplicable, isRunning: true) == .notReported)
         #expect(VMMissingValue(reason: .notApplicable, isRunning: false) == .notRunning)
         #expect(VMMissingValue(reason: .permissionDenied, isRunning: true) == .other(.permissionDenied))
+    }
+}
+
+/// Reads the app sources, so a new page cannot fall back to the faint system colour.
+@Suite struct UnavailableNoticeContrastTests {
+    @Test func everyUnavailableNoticeUsesTheReadableSecondaryColor() throws {
+        let app = URL(fileURLWithPath: #filePath)
+            .appendingPathComponent("../../../../PulseDeck").standardizedFileURL
+        let files = try #require(FileManager.default.enumerator(at: app, includingPropertiesForKeys: nil))
+        var notices = 0
+        var faint: [String] = []
+        for case let file as URL in files where file.pathExtension == "swift" {
+            let source = try String(contentsOf: file, encoding: .utf8)
+            for notice in source.components(separatedBy: "ContentUnavailableView {").dropFirst() {
+                guard let description = Self.block(after: "description:", in: notice) else { continue }
+                notices += 1
+                if !description.contains("readableSecondary") { faint.append(file.lastPathComponent) }
+            }
+        }
+        #expect(notices > 10)
+        #expect(faint == [])
+    }
+
+    /// The braces following `label`, including nested ones.
+    private static func block(after label: String, in source: String) -> Substring? {
+        guard let start = source.range(of: label)?.upperBound else { return nil }
+        var depth = 0
+        for index in source[start...].indices {
+            if source[index] == "{" { depth += 1 }
+            if source[index] == "}" {
+                depth -= 1
+                if depth == 0 { return source[start...index] }
+            }
+        }
+        return nil
     }
 }
