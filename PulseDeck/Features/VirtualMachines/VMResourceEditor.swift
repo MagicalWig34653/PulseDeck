@@ -135,6 +135,7 @@ struct VMResourceEditor: View {
                     HStack(spacing: 8) {
                         Text(verbatim: String(draft.cpus))
                             .monospacedDigit()
+                            .foregroundStyle(.readableSecondary)
                         Stepper("CPUs", value: $draft.cpus, in: draft.cpuRange)
                             .labelsHidden()
                     }
@@ -161,6 +162,7 @@ struct VMResourceEditor: View {
                 if draft.canEditMemory {
                     Text(verbatim: String(localized: "\(draft.memoryGiB) GiB"))
                         .monospacedDigit()
+                        .foregroundStyle(.readableSecondary)
                 } else {
                     Text(verbatim: machine.resources.memoryBytes.map(Format.memory) ?? AppState.placeholder)
                         .foregroundStyle(.readableSecondary)
@@ -216,6 +218,7 @@ struct VMResourceEditor: View {
                             .monospacedDigit()
                             .frame(width: 80)
                         Text("GiB")
+                            .foregroundStyle(.readableSecondary)
                         Stepper("Disk size", value: $draft.diskGiB, in: draft.diskRange)
                             .labelsHidden()
                     }

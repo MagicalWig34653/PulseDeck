@@ -135,7 +135,7 @@ struct ContainersView: View {
             TableColumn("Status", value: \.status) { container in
                 Text(verbatim: container.status)
                     .lineLimit(1)
-                    .foregroundStyle(container.isRunning ? .primary : .secondary)
+                    .foregroundStyle(container.isRunning ? AnyShapeStyle(.primary) : AnyShapeStyle(.readableSecondary))
             }
             .width(min: 90, ideal: 130)
             TableColumn("CPU", value: \.cpuSortValue) { container in
