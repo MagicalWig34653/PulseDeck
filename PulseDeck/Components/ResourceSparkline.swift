@@ -75,6 +75,10 @@ struct ResourceSparkline: View {
                   let gpuHistory = history.gpus[first.id] else { return nil }
             return Sparkline(history: gpuHistory, series: [ChartSeries(label: "Utilization", color: .green, value: { $0.values[0] })],
                              yAxis: .fraction, format: Format.percent)
+        case .neuralEngine:
+            guard appState.latestSnapshot?.neuralEngine.value != nil else { return nil }
+            return Sparkline(history: history.neuralEngine, series: [ChartSeries(label: "Active", color: .pink, value: { $0.values[0] })],
+                             yAxis: .fraction, format: Format.percent)
         case .thermals:
             // Temperatures are read only while the Thermals page is open.
             guard appState.history.thermals.latest?.values.first.flatMap({ $0 }) != nil else { return nil }

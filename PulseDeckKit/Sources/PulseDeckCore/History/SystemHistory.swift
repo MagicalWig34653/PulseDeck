@@ -70,12 +70,26 @@ public struct SystemHistory: Sendable {
     public private(set) var diskTemperatures: [String: MetricHistory] = [:]
     /// Per GPU (Metal registry ID). Series: 0 = device utilization fraction.
     public private(set) var gpus: [UInt64: MetricHistory] = [:]
+    /// Series: 0 = powered (1) or idle (0). Demand-driven, like the GPU.
+    public private(set) var neuralEngine = MetricHistory(seriesCount: 1)
     /// Series: 0 = system power in (W), 1 = battery charging power (W), 2 = battery discharging
     /// power (W, positive). Charging and discharging are separate series so each is a gap while
     /// the other applies, and neither is ever drawn below zero.
     public private(set) var energy = MetricHistory(seriesCount: 3)
 
     public init() {}
+
+    /// Share of the samples of the last window in which the Neural Engine was powered.
+    public var neuralEngineActiveShare: Double? {
+        guard let newest = neuralEngine.latest?.timestamp else { return nil }
+        let values = neuralEngine.samples
+            .filter { newest.nanoseconds(since: $0.timestamp) <= Self.windowNanoseconds }
+            .compactMap { $0.values[0] }
+        guard !values.isEmpty else { return nil }
+        return values.reduce(0, +) / Double(values.count)
+    }
+
+    private static let windowNanoseconds = Int64(window.components.seconds) * 1_000_000_000
 
     public mutating func append(_ snapshot: SystemSnapshot) {
         let time = snapshot.timestamp
@@ -148,6 +162,15 @@ public struct SystemHistory: Sendable {
                 Self.append(to: &gpus, key: device.id, time: time, values: [device.utilization.value])
             }
         }
+        switch snapshot.neuralEngine {
+        case .available(let engine):
+            neuralEngine.append(time, values: [engine.isActive ? 1 : 0])
+        case .unavailable:
+            neuralEngine.append(time, values: [nil])
+        case .notSampled:
+            break
+        }
+
         switch snapshot.energy {
         case .available(let energy):
             self.energy.append(time, values: Self.energyValues(energy))

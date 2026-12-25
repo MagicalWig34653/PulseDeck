@@ -25,6 +25,8 @@ struct ResourceDetailView: View {
                 NetworkPerformanceView(interfaceID: id)
             case .category(.gpu):
                 GPUPerformanceView()
+            case .category(.neuralEngine):
+                NeuralEnginePerformanceView()
             case .category(.energy):
                 EnergyPerformanceView()
             case .category(.thermals):

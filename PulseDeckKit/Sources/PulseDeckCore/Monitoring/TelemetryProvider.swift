@@ -25,6 +25,7 @@ public struct TelemetryProviders: Sendable {
     public var disks: (any TelemetryProvider<[DiskSnapshot]>)?
     public var network: (any TelemetryProvider<NetworkSnapshot>)?
     public var gpu: (any TelemetryProvider<GPUSnapshot>)?
+    public var neuralEngine: (any TelemetryProvider<NeuralEngineSnapshot>)?
     public var energy: (any TelemetryProvider<EnergySnapshot>)?
     public var processes: (any TelemetryProvider<[ProcessSnapshot]>)?
     public var cpuFrequency: (any TelemetryProvider<CPUFrequencySnapshot>)?
@@ -41,6 +42,7 @@ public struct TelemetryProviders: Sendable {
         disks: (any TelemetryProvider<[DiskSnapshot]>)? = nil,
         network: (any TelemetryProvider<NetworkSnapshot>)? = nil,
         gpu: (any TelemetryProvider<GPUSnapshot>)? = nil,
+        neuralEngine: (any TelemetryProvider<NeuralEngineSnapshot>)? = nil,
         energy: (any TelemetryProvider<EnergySnapshot>)? = nil,
         processes: (any TelemetryProvider<[ProcessSnapshot]>)? = nil,
         cpuFrequency: (any TelemetryProvider<CPUFrequencySnapshot>)? = nil,
@@ -56,6 +58,7 @@ public struct TelemetryProviders: Sendable {
         self.disks = disks
         self.network = network
         self.gpu = gpu
+        self.neuralEngine = neuralEngine
         self.energy = energy
         self.processes = processes
         self.cpuFrequency = cpuFrequency

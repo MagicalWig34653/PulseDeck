@@ -117,6 +117,7 @@ public actor MonitoringEngine {
         await providers.disks?.invalidateBaselines()
         await providers.network?.invalidateBaselines()
         await providers.gpu?.invalidateBaselines()
+        await providers.neuralEngine?.invalidateBaselines()
         await providers.energy?.invalidateBaselines()
         await providers.processes?.invalidateBaselines()
         await providers.cpuFrequency?.invalidateBaselines()
@@ -140,6 +141,7 @@ public actor MonitoringEngine {
             .disk: await probe(providers.disks),
             .network: await probe(providers.network),
             .gpu: await probe(providers.gpu),
+            .neuralEngine: await probe(providers.neuralEngine),
             .energy: await probe(providers.energy),
             .processes: await probe(providers.processes),
             .cpuFrequency: await probe(providers.cpuFrequency),
@@ -169,6 +171,7 @@ public actor MonitoringEngine {
         async let disks = Self.collect(providers.disks, kind: .disk, policy: policy, at: instant)
         async let network = Self.collect(providers.network, kind: .network, policy: policy, at: instant)
         async let gpu = Self.collect(providers.gpu, kind: .gpu, policy: policy, at: instant)
+        async let neuralEngine = Self.collect(providers.neuralEngine, kind: .neuralEngine, policy: policy, at: instant)
         async let energy = Self.collect(providers.energy, kind: .energy, policy: policy, at: instant)
         async let processes = Self.collect(providers.processes, kind: .processes, policy: policy, at: instant)
         async let cpuFrequency = Self.collect(providers.cpuFrequency, kind: .cpuFrequency, policy: policy, at: instant)
@@ -196,7 +199,8 @@ public actor MonitoringEngine {
             usb: await usb,
             thermals: await thermals,
             virtualMachines: await virtualMachines,
-            flows: await flows
+            flows: await flows,
+            neuralEngine: await neuralEngine
         )
     }
 

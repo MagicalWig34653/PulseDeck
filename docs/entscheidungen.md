@@ -51,3 +51,13 @@ mit Begründung in [`TECHNICAL_LIMITATIONS.md`](../TECHNICAL_LIMITATIONS.md).
 
 - **CI-Artefakte nur bei rotem Lauf, 3 Tage.** GitHub-Actions-Speicher war voll. Ausnahme: der
   Screenshot-Lauf mit `commit: false` lädt die Bilder weiter hoch, sie gäbe es sonst nirgends.
+
+## 21./22.12.2026 – Neural Engine in der Leistungsansicht (Karte 5AE364A4)
+
+| Entscheidung | Grund |
+|---|---|
+| Anzeige nur an/aus („Active“/„Idle“) mit Verlauf, aus der öffentlichen IORegistry (`H11ANEIn`, `CurrentPowerState`). Beide Fassungen (L‑17). | Einziges Signal ohne Root und ohne Private API, das auf Core-ML-Last reagiert. Es ist keine Auslastung; die Oberfläche sagt das. |
+| Keine Watt-Anzeige. | Nur über die private IOReport-Schnittstelle, kein Weg in den App Store. |
+| Seite bleibt Englisch wie die ganze App. | Gemeinsame Texte („Not Available“, „Idle“) hätten Deutsch auf andere Seiten getragen. |
+| Keine zweite Quelle (IOReport-Bandbreite) auf derselben Seite. | Zwei konkurrierende Werte. |
+| Keine Bildschirmfotos im Repo: die sechs `neural-engine-*.png` und ihre Aufnahmezeilen in `screenshots.yml` sind entfernt. | Lino 22.12. (Frage 18136CB9): „Ohne Bilder abschließen: Funktion und Doku genügen“. Echte Aufnahmen hätten ein Fenster auf seinem Bildschirm geöffnet, die vorhandenen waren Montagen. |
