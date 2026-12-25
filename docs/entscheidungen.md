@@ -61,3 +61,9 @@ mit Begründung in [`TECHNICAL_LIMITATIONS.md`](../TECHNICAL_LIMITATIONS.md).
 | Seite bleibt Englisch wie die ganze App. | Gemeinsame Texte („Not Available“, „Idle“) hätten Deutsch auf andere Seiten getragen. |
 | Keine zweite Quelle (IOReport-Bandbreite) auf derselben Seite. | Zwei konkurrierende Werte. |
 | Keine Bildschirmfotos im Repo: die sechs `neural-engine-*.png` und ihre Aufnahmezeilen in `screenshots.yml` sind entfernt. | Lino 22.12. (Frage 18136CB9): „Ohne Bilder abschließen: Funktion und Doku genügen“. Echte Aufnahmen hätten ein Fenster auf seinem Bildschirm geöffnet, die vorhandenen waren Montagen. |
+
+## 25.12.2026 – Neural-Engine-Bilder (Karte 5AE364A4)
+
+| Entscheidung | Grund |
+|---|---|
+| Belegbilder der Neural-Engine-Seite gehen an die Karte, nicht ins Repo. Zustand ohne Neural Engine: Screenshot-Lauf auf GitHub; Leerlauf und Last: Aufnahme auf Linos Mac nur mit unsichtbarem Fenster ohne Fokus. | Linos Grund vom 22.12. (kein Fenster auf seinem Bildschirm, keine Montagen) gilt weiter; der Auftrag vom 25.12. verlangt Bilder, und der GitHub-Rechner hat keine Neural Engine. |
