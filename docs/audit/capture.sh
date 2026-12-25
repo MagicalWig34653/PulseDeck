@@ -25,8 +25,6 @@ for mode in light dark; do
   page min-sidebar-machines-list $mode min "${S[@]}" "${L[@]}"
   page min-sidebar-machines-inspector $mode min "${S[@]}" "${L[@]}" -auditVMInspector YES
   page machines-inspector-facts $mode - "${T[@]}" "${L[@]}" -auditVMInspector YES -auditBottom YES
-  page min-sidebar-usb $mode min "${S[@]}" -initialSection usb
   page min-sidebar-traffic $mode min "${S[@]}" -initialSection traffic
-  page min-sidebar-traffic-inspector $mode min "${S[@]}" -initialSection traffic -auditInspectorLate YES
-  page vm-editor $mode - "${T[@]}" -initialSection machines -auditVMEditor YES
+  page min-sidebar-traffic-selected $mode min "${S[@]}" -initialSection traffic -auditTrafficSelect YES
 done

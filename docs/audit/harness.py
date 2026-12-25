@@ -99,3 +99,13 @@ traffic.write_text(text.replace(anchor, """            .task {
                 showsInspector = true
             }
 """ + anchor, 1))
+
+# `-auditTrafficSelect YES` selects the first row once flows have arrived, as a click would.
+text = traffic.read_text()
+assert anchor in text
+traffic.write_text(text.replace(anchor, """            .task {
+                guard UserDefaults.standard.bool(forKey: "auditTrafficSelect") else { return }
+                try? await Task.sleep(for: .seconds(9))
+                if let first = model.snapshot.rows.first { selection = [first.id] }
+            }
+""" + anchor, 1))
