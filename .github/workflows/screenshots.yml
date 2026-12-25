@@ -54,7 +54,7 @@ jobs:
         with:
           retention-days: 3
           name: screenshots
-          path: docs/images
+          path: build/audit
 
       - name: Commit images
         if: inputs.commit
