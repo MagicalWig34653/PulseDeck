@@ -48,8 +48,20 @@ jobs:
         run: bash docs/audit/capture.sh "$APP" "$RUNNER_TEMP/base/$APP" build/audit
 
       - name: Upload images
-        if: always()
+        if: ${{ failure() || !inputs.commit }}
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: hig-fix
-          path: build/audit
+          retention-days: 3
+          name: screenshots
+          path: docs/images
+
+      - name: Commit images
+        if: inputs.commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/images
+          git diff --cached --quiet && exit 0
+          git commit -m "Update screenshots"
+          git push
