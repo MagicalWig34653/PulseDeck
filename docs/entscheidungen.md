@@ -45,7 +45,7 @@ mit Begründung in [`TECHNICAL_LIMITATIONS.md`](../TECHNICAL_LIMITATIONS.md).
 | Nebentexte nutzen eine eigene, dunklere Farbe (`TextPalette.secondary`) statt der Systemfarbe; auf der Auswahl bleibt die Systemfarbe. | Die Systemfarbe erreicht im Hellen nur etwa 3,9 : 1 (Soll 4,5 : 1). |
 | USB: Gen 2×2 (20 Gbit/s) ist gestrichelt, Gen 2 durchgezogen. | Gleiches Grün war nicht unterscheidbar. |
 | Bilder der Behebung kommen aus einem Aufnahme-Zweig (`brain/hig-fix-pulsedeck-shots`), der nicht nach `main` geht. | Wie bei der Prüfung: Mac schonen, keine privaten Daten. |
-| Detailspalte (Traffic, Virtual Machines): angedockt nur ab 690 pt Seitenbreite, sonst liegt sie beim Öffnen über dem rechten Rand. | Die ausgeblendete Systemspalte reservierte Breite und schob im kleinsten Fenster die Seitenleiste aus dem Bild. |
+| Detailspalte (Traffic, Virtual Machines): angedockt nur ab 690 pt Seitenbreite. Darunter ist sie anfangs zu, ersetzt beim Öffnen die Seite und hat ein Schließen-Zeichen. Sie öffnet nur mit Auswahl (sonst ist der Knopf ausgegraut); in Traffic reicht der Zeilenklick, Schließen hebt dort die Auswahl auf. In Virtual Machines bleibt es bei Auswählen und Knopf, damit mehrere Maschinen gemeinsam steuerbar bleiben (25.12., Abnahme). | Die ausgeblendete Systemspalte reservierte Breite und schob im kleinsten Fenster die Seitenleiste aus dem Bild; darübergelegt verdeckte sie die Liste. |
 
 ## 22.12.2026 – Pflege-Runde
 

@@ -21,12 +21,14 @@ struct VMSummaryHeader: View {
                 StatisticView(
                     label: "Host CPU",
                     value: Self.state(totals.cpu, Format.processCPU),
-                    help: "CPU time that the processes of all virtual machines use on this Mac, as a share of one core (like Activity Monitor)."
+                    help: "CPU time that the processes of all virtual machines use on this Mac, as a share of one core (like Activity Monitor).",
+                    missingReason: missingReason(running: running)
                 )
                 StatisticView(
                     label: "Host Memory",
                     value: Self.state(totals.memoryBytes, Format.memory),
-                    help: "Memory that the processes of all virtual machines occupy on this Mac."
+                    help: "Memory that the processes of all virtual machines occupy on this Mac.",
+                    missingReason: missingReason(running: running)
                 )
             }
             .frame(width: 120, alignment: .leading)
@@ -53,6 +55,10 @@ struct VMSummaryHeader: View {
             .frame(minWidth: 100, maxWidth: .infinity)
             .frame(height: Self.chartHeight)
         }
+    }
+
+    private func missingReason(running: Int) -> LocalizedStringResource {
+        running == 0 ? "No machine is running." : "Nothing has been measured for the running machines."
     }
 
     private static func state(_ value: Double?, _ format: (Double) -> String) -> MetricState<String> {

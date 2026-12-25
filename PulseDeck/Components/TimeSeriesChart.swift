@@ -91,20 +91,27 @@ struct TimeSeriesChart: View {
             .clipShape(.rect(cornerRadius: (isFramed ?? !isCompact) ? 10 : 0))
             .modifier(ChartFrame(isFramed: isFramed ?? !isCompact))
             if !isCompact {
-                HStack(spacing: 12) {
-                    Text("60 seconds")
-                    Spacer()
-                    let drawn = series.filter(\.isDrawn)
-                    if drawn.count > 1 {
-                        ForEach(Array(drawn.enumerated()), id: \.offset) { _, line in
-                            HStack(spacing: 4) {
-                                Circle().fill(line.color).frame(width: 7, height: 7)
-                                Text(line.label)
-                            }
-                        }
+                // A legend that does not fit between the axis labels gets its own line.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) {
+                        timeSpanLabel
                         Spacer()
+                        if drawnSeries.count > 1 {
+                            legend
+                            Spacer()
+                        }
+                        Text(verbatim: axisFormat(0))
                     }
-                    Text(verbatim: axisFormat(0))
+                    VStack(spacing: 2) {
+                        HStack {
+                            timeSpanLabel
+                            Spacer()
+                            Text(verbatim: axisFormat(0))
+                        }
+                        if drawnSeries.count > 1 {
+                            HStack(spacing: 12) { legend }
+                        }
+                    }
                 }
                 .font(.caption2)
                 .foregroundStyle(.readableSecondary)
@@ -124,6 +131,21 @@ struct TimeSeriesChart: View {
                 )
             }
         ))
+    }
+
+    private var drawnSeries: [ChartSeries] { series.filter(\.isDrawn) }
+
+    private var timeSpanLabel: some View {
+        Text("60 seconds").lineLimit(1).fixedSize()
+    }
+
+    private var legend: some View {
+        ForEach(Array(drawnSeries.enumerated()), id: \.offset) { _, line in
+            HStack(spacing: 4) {
+                Circle().fill(line.color).frame(width: 7, height: 7)
+                Text(line.label).lineLimit(1).fixedSize()
+            }
+        }
     }
 
     /// Axis labels use whole percentages; the callout keeps the chart's (finer) format.
