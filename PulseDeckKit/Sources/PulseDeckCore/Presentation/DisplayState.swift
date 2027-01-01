@@ -1,5 +1,10 @@
 // What the pages show instead of, or next to, their content. The views switch on these values
 // only, so that every state can be tested for appearing and disappearing again.
+#if canImport(Darwin)
+import Darwin
+#else
+import Glibc
+#endif
 
 /// A whole page or section.
 public enum PagePhase: Equatable, Sendable {
@@ -74,7 +79,11 @@ public enum BatteryPresence: Equatable, Sendable {
     case present
 
     public static func resolve(_ energy: MetricState<EnergySnapshot>?) -> BatteryPresence {
-        energy?.value?.battery.value == nil ? .absent : .present
+        switch energy?.value?.battery {
+        case .available?: .present
+        case .unavailable(.unsupportedHardware)?: .absent
+        default: .unknown
+        }
     }
 }
 
@@ -99,7 +108,11 @@ public enum DiskHealthNotice: Equatable, Sendable {
 
 /// Why neither source of the Traffic page answered.
 public enum FlowAccess {
+    /// `processListError` is the `errno` of the process list behind the socket table, the last
+    /// source tried. A refusal (the App Store sandbox) is lasting, everything else may pass.
     public static func failureReason(processListError: Int32) -> UnavailableReason {
-        .transientFailure("neither network statistics nor the socket table could be read")
+        processListError == EPERM || processListError == EACCES
+            ? .permissionDenied
+            : .transientFailure("neither network statistics nor the socket table could be read")
     }
 }

@@ -22,7 +22,8 @@ struct ThermalsPerformanceView: View {
                     value: headerValue
                 )
 
-                LogicBoardView(thermals: thermals, battery: battery, unavailableReason: state?.unavailableReason)
+                LogicBoardView(thermals: thermals, battery: battery,
+                               batteryPresence: BatteryPresence.resolve(appState.latestSnapshot?.energy), unavailableReason: state?.unavailableReason)
 
                 if thermals != nil {
                     TimeSeriesChart(
@@ -93,6 +94,7 @@ struct ThermalsPerformanceView: View {
 private struct LogicBoardView: View {
     let thermals: ThermalSnapshot?
     let battery: BatterySnapshot?
+    let batteryPresence: BatteryPresence
     let unavailableReason: UnavailableReason?
 
     /// Board proportions (width : height) of the drawing.
@@ -132,7 +134,7 @@ private struct LogicBoardView: View {
                         .position(x: size.width * (index == 0 ? 0.055 : 0.945), y: size.height * 0.36)
                 }
 
-                BatteryTile(battery: battery, reading: thermals?.zone(.battery))
+                BatteryTile(battery: battery, presence: batteryPresence, reading: thermals?.zone(.battery))
                     .frame(width: size.width * 0.6, height: size.height * 0.2)
                     .position(x: size.width * 0.5, y: size.height * 0.86)
             }
@@ -246,20 +248,29 @@ private struct FanTile: View {
 
 private struct BatteryTile: View {
     let battery: BatterySnapshot?
+    let presence: BatteryPresence
     let reading: ThermalZoneReading?
+
+    private func statusText(_ health: BatteryHealth?) -> String {
+        switch presence {
+        case .unknown: AppState.placeholder
+        case .absent: String(localized: "No battery")
+        case .present: healthText(health)
+        }
+    }
 
     var body: some View {
         let health = battery?.health.value
         let temperature = reading?.maximumCelsius ?? health?.temperatureCelsius
         HStack(spacing: 14) {
-            Image(systemName: battery == nil ? "battery.0percent" : "battery.75percent")
+            Image(systemName: presence == .present ? "battery.75percent" : "battery.0percent")
                 .font(.title2)
-                .foregroundStyle(battery == nil ? AnyShapeStyle(.readableSecondary) : AnyShapeStyle(Color.green))
+                .foregroundStyle(presence != .present ? AnyShapeStyle(.readableSecondary) : AnyShapeStyle(Color.green))
             VStack(alignment: .leading, spacing: 2) {
                 Text("Battery")
                     .font(.caption)
                     .foregroundStyle(.readableSecondary)
-                Text(verbatim: battery == nil ? String(localized: "No battery") : healthText(health))
+                Text(verbatim: statusText(health))
                     .font(.callout.weight(.semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)

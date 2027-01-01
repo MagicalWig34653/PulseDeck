@@ -62,8 +62,8 @@ struct ProcessesView: View {
 
     @ViewBuilder
     private var content: some View {
-        switch appState.latestProcesses {
-        case .unavailable(let reason)? where !reason.isTransient:
+        switch PagePhase.list(appState.latestProcesses) {
+        case .unavailable(let reason):
             ContentUnavailableView {
                 Label("Processes", systemImage: AppSection.processes.systemImage)
             } description: {
@@ -73,13 +73,13 @@ struct ProcessesView: View {
                 }
                 .foregroundStyle(.readableSecondary)
             }
-        case .available?, .unavailable?:
+        case .content:
             VStack(spacing: 0) {
                 table
                 Divider()
                 footer
             }
-        case .notSampled?, nil:
+        case .loading, .empty:
             ProgressView()
                 .controlSize(.small)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

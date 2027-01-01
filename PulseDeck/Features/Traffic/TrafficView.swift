@@ -135,32 +135,33 @@ struct TrafficView: View {
     @ViewBuilder
     private var content: some View {
         let ledgerIsEmpty = model.snapshot.ledgerDestinationCount == 0
-        if let reason = appState.latestFlows?.unavailableReason, !reason.isTransient, ledgerIsEmpty {
+        switch PagePhase.traffic(appState.latestFlows, ledgerIsEmpty: ledgerIsEmpty, hasBuilt: model.hasBuilt) {
+        case .unavailable(let reason):
             ContentUnavailableView {
                 Label("Traffic", systemImage: AppSection.traffic.systemImage)
             } description: {
                 Group {
                     Text("Not Available")
-                    Text(reason.explanation)
+                    Text(Self.explanation(reason))
                 }
                 .foregroundStyle(.readableSecondary)
             }
-        } else if !model.hasBuilt || (ledgerIsEmpty && isWaitingForFirstSample) {
+        case .loading:
             ProgressView()
                 .controlSize(.small)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-        } else {
+        case .empty, .content:
             page
         }
     }
 
-    /// No flow snapshot has arrived yet (the section was just opened).
-    private var isWaitingForFirstSample: Bool {
-        switch appState.latestFlows {
-        case nil, .notSampled?: true
-        case .unavailable(let reason)?: reason.isTransient
-        case .available?: false
+    private static func explanation(_ reason: UnavailableReason) -> LocalizedStringResource {
+        #if APPSTORE
+        if reason == .permissionDenied {
+            return "The App Store edition of PulseDeck is not allowed to read network connections. The direct download from GitHub can."
         }
+        #endif
+        return reason.explanation
     }
 
     private var page: some View {

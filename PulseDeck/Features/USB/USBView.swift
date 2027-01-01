@@ -15,7 +15,8 @@ struct USBView: View {
 
     var body: some View {
         Group {
-            if let reason = state?.unavailableReason, !reason.isTransient {
+            switch PagePhase.usb(state, hasSnapshot: snapshot != nil) {
+            case .unavailable(let reason):
                 ContentUnavailableView {
                     Label("USB", systemImage: AppSection.usb.systemImage)
                 } description: {
@@ -25,9 +26,11 @@ struct USBView: View {
                     }
                     .foregroundStyle(.readableSecondary)
                 }
-            } else if let snapshot {
-                content(snapshot)
-            } else {
+            case .content, .empty:
+                if let snapshot {
+                    content(snapshot)
+                }
+            case .loading:
                 ProgressView()
                     .controlSize(.small)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

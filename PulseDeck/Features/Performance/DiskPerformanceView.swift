@@ -134,57 +134,59 @@ private struct DiskHealthSection: View {
     private static let fallbackChartScale = 100.0
 
     var body: some View {
-        switch health {
-        case .available(let health):
-            if let temperatures {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Temperature")
-                        .font(.headline)
-                    TimeSeriesChart(
-                        history: temperatures,
-                        series: [ChartSeries(label: "Temperature", color: .red, value: { $0.values[0] })],
-                        yAxis: .automatic(minimum: health.warningTemperatureCelsius.map(Double.init) ?? Self.fallbackChartScale),
-                        format: Format.temperature,
-                        accessibilityLabel: Text("Temperature of \(driveName)")
-                    )
-                    .frame(height: 120)
+        switch DiskHealthNotice.resolve(health) {
+        case .readings:
+            if let health = health?.value {
+                if let temperatures {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Temperature")
+                            .font(.headline)
+                        TimeSeriesChart(
+                            history: temperatures,
+                            series: [ChartSeries(label: "Temperature", color: .red, value: { $0.values[0] })],
+                            yAxis: .automatic(minimum: health.warningTemperatureCelsius.map(Double.init) ?? Self.fallbackChartScale),
+                            format: Format.temperature,
+                            accessibilityLabel: Text("Temperature of \(driveName)")
+                        )
+                        .frame(height: 120)
+                    }
+                }
+                DetailSection(title: "Health") {
+                    StatisticView(label: "Temperature", value: .available(Format.temperature(Double(health.temperatureCelsius))),
+                                  help: "The drive's own sensor, read every 10 seconds.")
+                    StatisticView(label: "Warning Temperature", value: Self.limit(health.warningTemperatureCelsius),
+                                  help: "Above this the drive considers itself too hot.")
+                    StatisticView(label: "Critical Temperature", value: Self.limit(health.criticalTemperatureCelsius),
+                                  help: "Above this the drive may slow down or switch off to protect itself.")
+                    StatisticView(label: "Condition", value: .available(Self.condition(health.status)),
+                                  help: "From the drive's own warnings, spare blocks and wear.")
+                    StatisticView(label: "Wear", value: .available(Format.percent(Double(health.percentageUsed) / 100)),
+                                  help: "Share of the rated write endurance used. A drive keeps working past 100 %, but is no longer covered by its rating.")
+                    StatisticView(label: "Spare Blocks", value: .available(Format.percent(Double(health.availableSparePercent) / 100)),
+                                  help: "Reserve blocks left to replace failing ones.")
+                    StatisticView(label: "Lifetime Written", value: .available(Format.storage(health.bytesWritten)),
+                                  help: "Over the drive's whole life.")
+                    StatisticView(label: "Lifetime Read", value: .available(Format.storage(health.bytesRead)),
+                                  help: "Over the drive's whole life.")
+                    StatisticView(label: "Power-On Time", value: .available(String(localized: "\(health.powerOnHours.formatted()) hours")))
+                    StatisticView(label: "Power Cycles", value: .available(health.powerCycles.formatted()))
+                    StatisticView(label: "Unsafe Shutdowns", value: .available(health.unsafeShutdowns.formatted()),
+                                  help: "Times the drive lost power without being shut down first.")
+                    StatisticView(label: "Media Errors", value: .available(health.mediaErrors.formatted()),
+                                  help: "Data the drive could not recover.")
                 }
             }
-            DetailSection(title: "Health") {
-                StatisticView(label: "Temperature", value: .available(Format.temperature(Double(health.temperatureCelsius))),
-                              help: "The drive's own sensor, read every 10 seconds.")
-                StatisticView(label: "Warning Temperature", value: Self.limit(health.warningTemperatureCelsius),
-                              help: "Above this the drive considers itself too hot.")
-                StatisticView(label: "Critical Temperature", value: Self.limit(health.criticalTemperatureCelsius),
-                              help: "Above this the drive may slow down or switch off to protect itself.")
-                StatisticView(label: "Condition", value: .available(Self.condition(health.status)),
-                              help: "From the drive's own warnings, spare blocks and wear.")
-                StatisticView(label: "Wear", value: .available(Format.percent(Double(health.percentageUsed) / 100)),
-                              help: "Share of the rated write endurance used. A drive keeps working past 100 %, but is no longer covered by its rating.")
-                StatisticView(label: "Spare Blocks", value: .available(Format.percent(Double(health.availableSparePercent) / 100)),
-                              help: "Reserve blocks left to replace failing ones.")
-                StatisticView(label: "Lifetime Written", value: .available(Format.storage(health.bytesWritten)),
-                              help: "Over the drive's whole life.")
-                StatisticView(label: "Lifetime Read", value: .available(Format.storage(health.bytesRead)),
-                              help: "Over the drive's whole life.")
-                StatisticView(label: "Power-On Time", value: .available(String(localized: "\(health.powerOnHours.formatted()) hours")))
-                StatisticView(label: "Power Cycles", value: .available(health.powerCycles.formatted()))
-                StatisticView(label: "Unsafe Shutdowns", value: .available(health.unsafeShutdowns.formatted()),
-                              help: "Times the drive lost power without being shut down first.")
-                StatisticView(label: "Media Errors", value: .available(health.mediaErrors.formatted()),
-                              help: "Data the drive could not recover.")
-            }
-        case .unavailable(.unsupportedHardware):
+        case .noData:
             note("This drive, or the way it is connected, passes no temperature or health data to macOS. USB enclosures and network drives usually do not; NVMe drives built in or in a Thunderbolt / USB4 enclosure do.")
-        case .unavailable(.permissionDenied):
+        case .notAllowed:
             #if APPSTORE
             note("The App Store edition of PulseDeck is not allowed to read temperature and health data. The direct download from GitHub can.")
             #else
             note("macOS did not allow PulseDeck to read this drive's temperature and health data.")
             #endif
-        case .unavailable(.transientFailure):
+        case .noAnswer:
             note("The drive did not answer the health request. PulseDeck tries again in a few seconds.")
-        case .unavailable, .notSampled:
+        case .hidden:
             EmptyView()
         }
     }

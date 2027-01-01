@@ -266,7 +266,7 @@ extension SystemSnapshot {
         case .energy:
             // Only battery state is shown; no wattage that could be read as system power.
             energy.flatMap { energy in
-                if energy.battery.unavailableReason == .unsupportedHardware {
+                if BatteryPresence.resolve(.available(energy)) == .absent {
                     return .available(String(localized: "No battery"))
                 }
                 return energy.battery.map { battery in String(localized: "Battery \(Format.percent(battery.charge)) · \(battery.stateLabel)") }
@@ -372,7 +372,7 @@ struct UnavailableReasonText: View {
     var explanation: LocalizedStringResource?
 
     var body: some View {
-        if case .unavailable(let reason)? = state, !reason.isTransient {
+        if case .notAvailable(let reason) = ValueNotice.resolve(state) {
             Text(explanation ?? reason.explanation)
                 .font(.caption)
                 .foregroundStyle(.readableSecondary)

@@ -117,7 +117,7 @@ public actor FlowMonitor: TelemetryProvider {
         if let snapshot = socketTable.snapshot(deadline: fallbackDeadline, limit: Self.maximumFlows) {
             return .available(snapshot)
         }
-        return .unavailable(.transientFailure("neither network statistics nor the socket table could be read"))
+        return .unavailable(FlowAccess.failureReason(processListError: socketTable.accessError()))
     }
 
     /// After sleep: start over with a fresh control connection (flow IDs are carried over, so
@@ -359,6 +359,12 @@ private struct SocketTableReader {
 
     func isUsable() -> Bool {
         proc_listallpids(nil, 0) > 0
+    }
+
+    /// `errno` of a refused process list, 0 when listing works.
+    func accessError() -> Int32 {
+        errno = 0
+        return proc_listallpids(nil, 0) > 0 ? 0 : errno
     }
 
     mutating func snapshot(deadline: ContinuousClock.Instant, limit: Int) -> NetworkFlowsSnapshot? {

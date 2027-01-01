@@ -73,3 +73,5 @@ mit Begründung in [`TECHNICAL_LIMITATIONS.md`](../TECHNICAL_LIMITATIONS.md).
 | Entscheidung | Grund |
 |---|---|
 | Der Erneuerungs-Build heißt 0.8.0 (2): Version wie in `project.pbxproj`, nur die Build-Nummer steigt (auf der Kommandozeile), obwohl der Code dem Release 0.9.0 entspricht. | Auftrag: „Build-Nummer hoch, sonst nichts ändern“. |
+| Zustandsanzeigen (lädt, nicht verfügbar, leer, Akku, Laufwerkszustand) werden in `PulseDeckCore/Presentation/DisplayState.swift` entschieden; die Seiten schalten nur darauf. | Nachforderung Upload-Tor: je Anzeige ein Test für Erscheinen und Verschwinden; ein Oberflächen-Testziel gibt es nicht. |
+| Verweigert die Sandbox die Prozessliste, meldet Traffic „nicht erlaubt“ mit Verweis auf die Direct-Ausgabe statt endlos zu laden. | Die Verweigerung ist dauerhaft. |

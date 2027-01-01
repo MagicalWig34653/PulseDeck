@@ -94,14 +94,12 @@ struct VirtualMachinesView: View {
 
     @ViewBuilder
     private var content: some View {
-        switch appState.latestVMs {
-        case .unavailable(.notApplicable)?:
-            NoVMSoftwareView()
-        case .unavailable(.awaitingBaseline)?, .notSampled?, nil:
+        switch PagePhase.machines(appState.latestVMs) {
+        case .loading:
             ProgressView()
                 .controlSize(.small)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-        case .unavailable(let reason)?:
+        case .unavailable(let reason):
             ContentUnavailableView {
                 Label("Virtual Machines", systemImage: AppSection.machines.systemImage)
             } description: {
@@ -111,10 +109,14 @@ struct VirtualMachinesView: View {
                 }
                 .foregroundStyle(.readableSecondary)
             }
-        case .available(let snapshot)?:
-            if snapshot.machines.isEmpty {
+        case .empty:
+            if let snapshot = appState.latestVMs?.value {
                 NoVirtualMachinesView(providers: snapshot.providers)
             } else {
+                NoVMSoftwareView()
+            }
+        case .content:
+            if let snapshot = appState.latestVMs?.value {
                 list(snapshot)
             }
         }
