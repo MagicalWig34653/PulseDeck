@@ -136,7 +136,7 @@ private struct DiskHealthSection: View {
     var body: some View {
         switch DiskHealthNotice.resolve(health) {
         case .readings:
-            if let health = health?.value {
+            if let health = health.value {
                 if let temperatures {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Temperature")
