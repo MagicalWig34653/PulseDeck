@@ -9,7 +9,7 @@ struct NeuralEnginePerformanceView: View {
     private var state: MetricState<NeuralEngineSnapshot>? { appState.latestSnapshot?.neuralEngine }
 
     var body: some View {
-        if case .unavailable(let reason) = PagePhase.live(state) {
+        if case .unavailable = PagePhase.live(state) {
             ContentUnavailableView {
                 Label("Neural Engine", systemImage: ResourceCategory.neuralEngine.systemImage)
             } description: {
