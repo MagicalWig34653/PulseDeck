@@ -16,7 +16,7 @@ struct EnergyPerformanceView: View {
     private static let minimumChartScale = 10.0
 
     var body: some View {
-        if let reason = state?.unavailableReason, !reason.isTransient {
+        if case .unavailable(let reason) = PagePhase.live(state) {
             ContentUnavailableView {
                 Label("Energy", systemImage: ResourceCategory.energy.systemImage)
             } description: {
@@ -83,7 +83,7 @@ struct EnergyPerformanceView: View {
                                           help: "Positive while charging, negative while discharging.")
                         }
                         BatteryHealthSection(health: battery.health)
-                    } else if energy?.battery.unavailableReason == .unsupportedHardware {
+                    } else if BatteryPresence.resolve(state) == .absent {
                         GroupBox {
                             Label("This Mac has no battery.", systemImage: "battery.0percent")
                                 .foregroundStyle(.readableSecondary)

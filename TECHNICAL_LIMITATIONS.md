@@ -290,6 +290,9 @@ Decisions by the product owner are recorded under each item.
 - **Needs a real Mac:** per-process and per-destination bytes vs. `nettop -m tcp` / `nettop -m
   udp`, QUIC (Safari HTTP/3) flows, the userland (Skywalk) providers, behaviour after sleep, and
   CPU cost with thousands of sockets.
+- **App Store edition:** the sandbox refuses both the statistics socket and the process list (`EPERM`,
+  checked on macOS 27). The page says *Not Available* and points to the direct download.
+
 
 ## L‑15 · USB4 / Thunderbolt ports and tunneled devices
 

@@ -76,8 +76,8 @@ struct ContainersView: View {
 
     @ViewBuilder
     private var content: some View {
-        switch appState.latestContainers {
-        case .unavailable(.notApplicable)?:
+        switch PagePhase.list(appState.latestContainers, emptyWhenNotApplicable: true) {
+        case .empty:
             ContentUnavailableView {
                 Label("No Container Engine", systemImage: AppSection.containers.systemImage)
             } description: {
@@ -86,7 +86,7 @@ struct ContainersView: View {
                 }
                 .foregroundStyle(.readableSecondary)
             }
-        case .unavailable(let reason)? where !reason.isTransient:
+        case .unavailable(let reason):
             ContentUnavailableView {
                 Label("Containers", systemImage: AppSection.containers.systemImage)
             } description: {
@@ -96,13 +96,13 @@ struct ContainersView: View {
                 }
                 .foregroundStyle(.readableSecondary)
             }
-        case .available?, .unavailable?:
+        case .content:
             VStack(spacing: 0) {
                 table
                 Divider()
                 footer
             }
-        case .notSampled?, nil:
+        case .loading:
             ProgressView()
                 .controlSize(.small)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

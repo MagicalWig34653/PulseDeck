@@ -16,7 +16,7 @@ struct GPUPerformanceView: View {
     }
 
     var body: some View {
-        if let reason = state?.unavailableReason, !reason.isTransient {
+        if case .unavailable(let reason) = PagePhase.live(state) {
             ContentUnavailableView {
                 Label("GPU", systemImage: ResourceCategory.gpu.systemImage)
             } description: {
@@ -36,7 +36,7 @@ struct GPUPerformanceView: View {
                         value: selected?.utilization.map(Format.percent)
                     )
 
-                    if let selected, selected.utilization.unavailableReason == .noPublicAPI {
+                    if let selected, ValueNotice.resolve(selected.utilization) == .notAvailable(.noPublicAPI) {
                         GroupBox {
                             Label {
                                 VStack(alignment: .leading, spacing: 3) {
