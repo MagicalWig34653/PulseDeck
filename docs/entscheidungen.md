@@ -67,3 +67,9 @@ mit Begründung in [`TECHNICAL_LIMITATIONS.md`](../TECHNICAL_LIMITATIONS.md).
 | Entscheidung | Grund |
 |---|---|
 | Belegbilder der Neural-Engine-Seite gehen an die Karte, nicht ins Repo. Zustand ohne Neural Engine: Screenshot-Lauf auf GitHub; Leerlauf und Last: Aufnahme auf Linos Mac nur mit unsichtbarem Fenster ohne Fokus. | Linos Grund vom 22.12. (kein Fenster auf seinem Bildschirm, keine Montagen) gilt weiter; der Auftrag vom 25.12. verlangt Bilder, und der GitHub-Rechner hat keine Neural Engine. |
+
+## 01.01.2027 – TestFlight-Erneuerung (f-4bb71ea8)
+
+| Entscheidung | Grund |
+|---|---|
+| Der Erneuerungs-Build heißt 0.8.0 (2): Version wie in `project.pbxproj`, nur die Build-Nummer steigt (auf der Kommandozeile), obwohl der Code dem Release 0.9.0 entspricht. | Auftrag: „Build-Nummer hoch, sonst nichts ändern“. |
